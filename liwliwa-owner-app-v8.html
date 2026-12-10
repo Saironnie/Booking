@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Liwliwa"/>
+<title>Liwliwa Beach House — Owner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --ocean:#12718f;--ocean-deep:#0a4c60;--ocean-pale:#e6f2f5;
+  --green:#2f9e5b;--green-bg:#e5f5eb;--amber:#b3781f;--amber-bg:#faf1e2;
+  --red:#c1504b;--red-bg:#f8e9e8;--sand:#a8703f;--sand-bg:#f4ece1;
+  --ink:#12232b;--ink-mid:#54666f;--ink-soft:#8b98a1;
+  --surface:#fff;--ground:#f5f8f9;--border:#e3e9eb;
+  --radius:16px;--radius-sm:11px;
+  --font-d:'Manrope',system-ui,sans-serif;--font-b:'Inter',system-ui,sans-serif;
+}
+html{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body{font-family:var(--font-b);background:var(--ground);color:var(--ink);min-height:100vh;min-height:100dvh;overscroll-behavior:none;-webkit-font-smoothing:antialiased;}
+:fullscreen,:-webkit-full-screen,:-moz-full-screen,:-ms-fullscreen{background:var(--ground);width:100%;height:100%;}
+button{font-family:var(--font-b);cursor:pointer;}
+input,textarea,select{font-family:var(--font-b);}
+h1,h2,h3,.brand,.nav-label,.sheet-title,.section-title,.kpi-num,.unit-name,.stat-num{font-family:var(--font-d);}
+
+.page{display:none;max-width:440px;margin:0 auto;min-height:100vh;padding-bottom:96px;}
+.page.active{display:block;}
+
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:rgba(255,255,255,0.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;padding:7px 0 20px;z-index:200;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:transparent;padding:7px 0;}
+.nav-icon{font-size:20px;line-height:1;opacity:0.55;}
+.nav-item.active .nav-icon{opacity:1;}
+.nav-label{font-size:10px;font-weight:700;color:var(--ink-soft);letter-spacing:0.1px;}
+.nav-item.active .nav-label{color:var(--ocean);}
+
+.overlay{position:fixed;inset:0;background:rgba(10,25,30,0.5);z-index:300;display:flex;align-items:flex-end;justify-content:center;}
+.overlay.hidden{display:none;}
+.sheet{background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:440px;padding:14px 22px 34px;max-height:90vh;overflow-y:auto;}
+.sheet-handle{width:38px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px;}
+.sheet-title{font-size:19px;font-weight:800;color:var(--ink);margin-bottom:16px;text-align:center;letter-spacing:-0.2px;}
+.form-label{font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;}
+.form-group{margin-bottom:13px;}
+.form-input{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font-size:15px;outline:none;color:var(--ink);background:#fbfcfc;}
+.form-input:focus{border-color:var(--ocean);background:#fff;}
+.form-row{display:flex;gap:10px;}
+.form-row .form-group{flex:1;}
+.btn-primary{width:100%;padding:15px;border-radius:13px;background:linear-gradient(135deg,var(--ocean),var(--ocean-deep));color:#fff;border:none;font-size:15px;font-weight:700;margin-bottom:10px;font-family:var(--font-d);}
+.btn-secondary{width:100%;padding:13px;border-radius:13px;background:var(--ground);color:var(--ink-mid);border:1.5px solid var(--border);font-size:14px;font-weight:700;}
+.btn-danger{width:100%;padding:14px;border-radius:13px;background:var(--red-bg);color:var(--red);border:1.5px solid #e3bcb9;font-size:15px;font-weight:700;margin-bottom:10px;}
+.btn-edit{width:100%;padding:14px;border-radius:13px;background:var(--ocean-pale);color:var(--ocean-deep);border:1.5px solid #bcdbe3;font-size:15px;font-weight:700;margin-bottom:10px;}
+.unit-tag{display:inline-block;padding:4px 13px;border-radius:20px;font-size:12px;font-weight:800;margin-bottom:6px;text-align:center;width:100%;letter-spacing:0.2px;}
+.unit-tag.ua{background:var(--ocean-pale);color:var(--ocean-deep);}
+.unit-tag.ub{background:var(--sand-bg);color:var(--sand);}
+.pay-picker,.status-picker{display:flex;gap:8px;margin-bottom:4px;}
+.pay-opt,.status-opt{flex:1;padding:10px 6px;border-radius:12px;font-size:12px;font-weight:700;border:2px solid var(--border);text-align:center;background:#fbfcfc;color:var(--ink-soft);}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:12px;font-size:13.5px;font-weight:600;z-index:999;white-space:nowrap;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:90%;overflow:hidden;text-overflow:ellipsis;}
+.toast.show{opacity:1;}
+.spinner{display:inline-block;width:22px;height:22px;border:3px solid var(--border);border-top-color:var(--ocean);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading{text-align:center;padding:40px 0;color:var(--ink-soft);}
+.empty{text-align:center;color:var(--ink-soft);padding:40px 20px;font-size:14px;line-height:1.6;}
+.detail-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:13px;}
+.detail-icon{font-size:19px;margin-top:1px;}
+.detail-label{font-size:11px;color:var(--ink-soft);font-weight:700;margin-bottom:1px;}
+.detail-val{font-size:14.5px;font-weight:700;color:var(--ink);}
+.section-title{font-size:12px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;padding:0 2px;}
+.page-header{padding:50px 20px 18px;}
+.page-h1{font-size:24px;font-weight:800;color:var(--ink);letter-spacing:-0.3px;}
+.page-sub{font-size:13px;color:var(--ink-mid);margin-top:2px;}
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:16px;}
+.hairline-btn{background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;flex-shrink:0;}
+
+.dash-hero{background:linear-gradient(160deg,#083544 0%,var(--ocean-deep) 48%,var(--ocean) 100%);padding:50px 20px 22px;border-radius:0 0 26px 26px;}
+.dash-hero-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;}
+.dash-eyebrow{font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);letter-spacing:1.6px;text-transform:uppercase;margin-bottom:4px;}
+.dash-date{font-size:21px;font-weight:800;color:#fff;font-family:var(--font-d);letter-spacing:-0.2px;}
+.unit-status-row{display:flex;gap:10px;}
+.unit-card{flex:1;background:rgba(255,255,255,0.13);border:1px solid rgba(255,255,255,0.22);border-radius:14px;padding:13px 14px;position:relative;overflow:hidden;}
+.unit-card .u-badge{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;margin-bottom:8px;}
+.unit-card .u-name{font-size:11px;font-weight:700;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:0.6px;}
+.unit-card .u-state{font-size:14.5px;font-weight:800;color:#fff;margin-top:2px;font-family:var(--font-d);}
+.unit-card .u-sub{font-size:11px;color:rgba(255,255,255,0.55);margin-top:1px;}
+.unit-card.occ{background:rgba(255,255,255,0.2);}
+.dash-section{padding:18px 16px 0;}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.kpi-tile{border-radius:var(--radius);padding:14px;border:1.5px solid var(--border);background:#fff;}
+.kpi-tile.full{grid-column:1/-1;}
+.kpi-icon{font-size:16px;margin-bottom:6px;opacity:0.85;}
+.kpi-num{font-size:21px;font-weight:800;color:var(--ink);line-height:1.1;}
+.kpi-label{font-size:11px;font-weight:700;color:var(--ink-soft);margin-top:3px;}
+.kpi-tile.rev{background:linear-gradient(135deg,var(--ocean-deep),var(--ocean));border:none;}
+.kpi-tile.rev .kpi-num,.kpi-tile.rev .kpi-label{color:#fff;}
+.kpi-tile.rev .kpi-label{color:rgba(255,255,255,0.72);}
+.kpi-tile.pending .kpi-num{color:var(--amber);}
+.kpi-tile.clickable{cursor:pointer;}
+.kpi-tile.clickable:active{transform:scale(0.97);}
+.fab{position:fixed;bottom:96px;right:18px;width:56px;height:56px;border-radius:17px;background:linear-gradient(135deg,var(--ocean),var(--ocean-deep));border:none;color:#fff;font-size:26px;box-shadow:0 8px 20px rgba(10,76,96,0.4);display:none;align-items:center;justify-content:center;z-index:150;}
+.fab.show{display:flex;}
+
+.pending-card{background:#fff;border:1.5px solid var(--border);border-left:4px solid var(--amber);border-radius:14px;padding:14px;margin-bottom:10px;}
+.pending-card.dp{border-left-color:var(--sand);}
+.pending-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.pending-guest{font-size:15px;font-weight:800;color:var(--ink);}
+.pending-meta{font-size:12px;color:var(--ink-mid);margin-top:3px;line-height:1.5;}
+.pending-badge{font-size:10px;font-weight:800;padding:4px 9px;border-radius:20px;white-space:nowrap;text-transform:uppercase;letter-spacing:0.3px;}
+.pending-badge.pending{background:var(--amber-bg);color:var(--amber);}
+.pending-badge.dp{background:var(--sand-bg);color:var(--sand);}
+.pending-badge.expired{background:var(--red-bg);color:var(--red);}
+.pending-card.expired{border-left-color:var(--red);opacity:0.75;}
+.dp-expiry{background:#faf7f0;border:1.5px solid #e6d4b3;border-radius:11px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;}
+.dp-expiry-label{font-size:9px;font-weight:700;color:#8b98a1;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px;}
+.dp-expiry-date{font-size:13px;font-weight:700;color:var(--ink);line-height:1.3;}
+.dp-expiry-time{font-size:12px;font-weight:600;color:var(--ink-mid);line-height:1.3;}
+.dp-remaining-block{text-align:right;}
+.dp-remaining-val{font-size:18px;font-weight:800;color:var(--amber);}
+.dp-remaining-val.urgent{color:var(--red);}
+.pending-expired-note{margin-top:10px;font-size:12px;font-weight:600;color:var(--red);text-align:center;font-style:italic;}
+.msg-link-btn{background:none;border:none;color:var(--ocean-deep);font-size:11px;font-weight:700;text-decoration:underline;padding:0;margin-top:8px;display:block;text-align:left;}
+.pending-amount{font-size:13px;color:var(--ocean-deep);font-weight:700;margin-top:8px;}
+.pending-actions{display:flex;gap:8px;margin-top:12px;}
+.btn-dp{flex:1;padding:11px 0;border-radius:11px;border:none;background:linear-gradient(135deg,var(--ocean),var(--ocean-deep));color:#fff;font-size:13px;font-weight:700;}
+.btn-confirm-dp{flex:1;padding:11px 0;border-radius:11px;border:none;background:linear-gradient(135deg,var(--green),#227a44);color:#fff;font-size:13px;font-weight:700;}
+.btn-reject{flex:1;padding:11px 0;border-radius:11px;border:1.5px solid #e3bcb9;background:#fff;color:var(--red);font-size:13px;font-weight:700;}
+.dp-due-picker{display:flex;gap:8px;margin-bottom:14px;}
+.dp-due-opt{flex:1;padding:13px 6px;border-radius:12px;font-size:13px;font-weight:700;border:2px solid var(--border);text-align:center;background:#fbfcfc;color:var(--ink-soft);}
+.dp-due-opt.sel{background:var(--ocean-pale);border-color:var(--ocean);color:var(--ocean-deep);}
+.dp-summary{background:var(--ground);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--ink);line-height:1.7;}
+.dp-summary b{color:var(--ocean-deep);}
+.msg-box{background:var(--ground);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--ink);line-height:1.6;white-space:pre-wrap;margin-bottom:14px;max-height:280px;overflow-y:auto;}
+
+.resv-header{background:linear-gradient(135deg,var(--ocean) 0%,var(--ocean-deep) 60%,#083544 100%);border-radius:0 0 26px 26px;padding:46px 20px 18px;}
+.resv-hdr-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.resv-title{color:#fff;font-size:24px;font-weight:800;letter-spacing:-0.3px;}
+.resv-sub{color:rgba(255,255,255,0.7);font-size:12px;margin-top:1px;}
+.resv-hdr-btns{display:flex;gap:8px;position:relative;}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--green);position:absolute;top:4px;right:4px;border:1.5px solid var(--ocean-deep);}
+.sync-dot.offline{background:var(--red);}.sync-dot.syncing{background:var(--amber);}
+.unit-tabs{display:flex;gap:8px;margin-bottom:12px;}
+.unit-tab{flex:1;padding:10px 0;border-radius:12px;border:2px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.72);font-size:14px;font-weight:700;}
+.unit-tab.active-a{background:#fff;color:var(--ocean-deep);border-color:#fff;}
+.unit-tab.active-b{background:var(--sand);color:#fff;border-color:var(--sand);}
+.search-row{display:flex;gap:8px;}
+.search-input{flex:1;border:none;border-radius:12px;padding:11px 14px;font-size:14px;background:rgba(255,255,255,0.16);color:#fff;outline:none;}
+.search-input::placeholder{color:rgba(255,255,255,0.55);}
+.chip-row{display:flex;gap:6px;padding:12px 16px 0;overflow-x:auto;}
+.chip{flex-shrink:0;padding:7px 14px;border-radius:20px;font-size:12.5px;font-weight:700;border:1.5px solid var(--border);background:#fff;color:var(--ink-soft);white-space:nowrap;}
+.chip.sel{background:var(--ocean);border-color:var(--ocean);color:#fff;}
+.view-toggle-row{display:flex;gap:8px;padding:12px 16px 0;}
+.view-toggle{flex:1;padding:9px 0;border-radius:11px;border:1.5px solid var(--border);background:#fff;font-size:13px;font-weight:700;color:var(--ink-soft);}
+.view-toggle.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+.month-nav{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 6px;}
+.nav-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:11px;width:36px;height:36px;font-size:19px;color:var(--ocean);display:flex;align-items:center;justify-content:center;}
+.month-title{font-size:15.5px;font-weight:800;color:var(--ink);}
+.cal-wrap{padding:2px 12px 0;}
+.day-headers{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px;}
+.day-head{text-align:center;font-size:10px;font-weight:700;color:var(--ink-soft);padding:4px 0;}
+.s-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.day-cell{border:1.5px solid var(--border);border-radius:11px;padding:6px 3px;min-height:52px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;}
+.day-num{font-size:12.5px;font-weight:600;color:var(--ink-mid);}
+.day-status{font-size:8px;font-weight:700;}
+.day-guest{font-size:8px;color:var(--ink-mid);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42px;}
+.day-pay{font-size:8px;font-weight:700;}
+.legend-strip{display:flex;flex-wrap:wrap;gap:5px 9px;padding:10px 16px 2px;justify-content:center;}
+.legend-item{display:flex;align-items:center;gap:4px;font-size:9.5px;color:var(--ink-soft);font-weight:700;}
+.list-wrap{padding:4px 14px;}
+.list-card{width:100%;display:flex;background:var(--surface);border-radius:13px;margin-bottom:9px;border:1.5px solid var(--border);overflow:hidden;text-align:left;}
+.list-stripe{width:5px;flex-shrink:0;}
+.list-body{flex:1;padding:12px 14px;}
+.list-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;}
+.list-guest{font-size:14.5px;font-weight:800;color:var(--ink);}
+.list-badge{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:8px;white-space:nowrap;}
+.list-meta{font-size:12px;color:var(--ink-mid);font-weight:500;margin-bottom:2px;}
+.list-pay{font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;display:inline-block;margin-top:4px;}
+
+.bcard-header{margin-bottom:14px;}
+.bcard-guest{font-size:20px;font-weight:800;color:var(--ink);}
+.bcard-dates{font-size:14px;font-weight:600;color:var(--ocean-deep);margin-top:2px;}
+.bcard-meta-row{display:flex;align-items:center;gap:10px;margin-top:7px;flex-wrap:wrap;}
+.bcard-unit-chip{font-size:11px;font-weight:700;color:var(--ocean-deep);background:var(--ocean-pale);padding:3px 10px;border-radius:20px;}
+.bcard-pax{font-size:12px;font-weight:600;color:var(--ink-mid);}
+.bcard-stage-chip{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.bcard-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0;}
+.bcard-action-btn{padding:12px 8px;border-radius:11px;border:1.5px solid var(--border);background:#fff;color:var(--ink);font-size:12.5px;font-weight:700;}
+.bcard-action-btn.primary{background:linear-gradient(135deg,var(--ocean),var(--ocean-deep));color:#fff;border:none;grid-column:1/-1;}
+.bcard-action-btn.confirm{border-color:#a9d6bb;color:#1f7a44;background:var(--green-bg);}
+.bcard-action-btn.cancel{border-color:#e3bcb9;color:var(--red);background:#fff;}
+.bcard-action-btn.checkout-blocked{border-color:#e3bcb9;color:var(--red);background:#fbf3f2;opacity:0.75;grid-column:1 / -1;}
+.bcard-action-btn.confirm-blocked{border-color:#e3bcb9;color:var(--red);background:#fbf3f2;opacity:0.75;grid-column:1 / -1;}
+.pay-track{background:var(--ground);border-radius:13px;padding:14px;margin:14px 0;}
+.pay-track-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 12px;margin-bottom:4px;}
+.pay-track-item .ptl{font-size:10px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px;}
+.pay-track-item .ptv{font-size:14.5px;font-weight:800;color:var(--ink);}
+.pay-track-item .ptv.balance{color:var(--red);}
+.pay-track-item .ptv.received{color:var(--green);}
+.pay-hist-title{font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.4px;margin:14px 0 8px;}
+.pay-hist-item{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--border);border-radius:11px;padding:10px 12px;margin-bottom:8px;}
+.pay-hist-method{font-size:13px;font-weight:700;color:var(--ink);}
+.pay-hist-ref{font-size:11px;color:var(--ink-soft);margin-top:2px;}
+.pay-hist-guest{font-size:11px;color:var(--ink-soft);margin-top:1px;}
+.pay-hist-right{text-align:right;}
+.pay-hist-amt{font-size:14px;font-weight:800;color:var(--green);}
+.pay-hist-date{font-size:11px;color:var(--ink-soft);margin-top:2px;}
+.pay-hist-del{background:none;border:none;color:var(--red);font-size:11px;font-weight:700;margin-top:4px;padding:0;}
+.pay-hist-empty{text-align:center;color:var(--ink-soft);font-size:12px;padding:16px 0;}
+.method-picker{display:flex;gap:6px;margin-bottom:4px;flex-wrap:wrap;}
+.method-opt{flex:1;min-width:70px;padding:10px 6px;border-radius:12px;font-size:12px;font-weight:700;border:2px solid var(--border);text-align:center;background:#fbfcfc;color:var(--ink-soft);}
+.method-opt.sel{background:var(--ocean-pale);border-color:var(--ocean);color:var(--ocean-deep);}
+
+.balance-card{display:flex;background:#fff;border:1.5px solid var(--border);border-left:4px solid var(--red);border-radius:13px;padding:13px 14px;margin-bottom:9px;align-items:center;gap:12px;}
+.balance-info{flex:1;}
+.balance-guest{font-size:14px;font-weight:800;color:var(--ink);}
+.balance-meta{font-size:11.5px;color:var(--ink-mid);margin-top:2px;}
+.balance-amt{font-size:15px;font-weight:800;color:var(--red);margin-top:4px;}
+.balance-btn{flex-shrink:0;padding:10px 14px;border-radius:11px;border:none;background:linear-gradient(135deg,var(--ocean),var(--ocean-deep));color:#fff;font-size:12.5px;font-weight:700;}
+.pick-card{width:100%;display:flex;justify-content:space-between;align-items:center;background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;text-align:left;}
+.pick-name{font-size:14px;font-weight:700;color:var(--ink);}
+.pick-meta{font-size:11.5px;color:var(--ink-soft);margin-top:2px;}
+
+.kpi-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 14px;}
+.kpi-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:12px 8px;text-align:center;}
+.kpi-val{font-size:18px;font-weight:800;color:var(--ocean-deep);line-height:1.15;}
+.kpi-lbl{font-size:9.5px;color:var(--ink-soft);font-weight:700;margin-top:4px;text-transform:uppercase;letter-spacing:0.3px;}
+.report-section{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);margin:14px 14px 0;overflow:hidden;}
+.report-sec-head{background:var(--ground);padding:10px 16px;font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);}
+.report-row{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-bottom:1px solid var(--border);font-size:14px;}
+.report-row:last-child{border-bottom:none;}
+.report-key{color:var(--ink-mid);font-weight:600;}
+.report-val{font-weight:700;color:var(--ink);}
+.report-total-row{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;background:var(--ground);font-size:15px;font-weight:800;color:var(--ocean-deep);}
+.unit-toggle-3{display:flex;background:rgba(255,255,255,0.14);border-radius:12px;padding:3px;gap:3px;}
+.ut3-btn{flex:1;padding:8px 0;border-radius:9px;border:none;font-size:12.5px;font-weight:700;color:rgba(255,255,255,0.72);background:transparent;}
+.ut3-btn.act{background:#fff;color:var(--ocean-deep);}
+
+.settings-group{margin:0 16px 18px;}
+.settings-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:16px;}
+.settings-note{font-size:12px;color:var(--ink-soft);line-height:1.55;margin-top:8px;}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);}
+.settings-row:last-child{border-bottom:none;}
+.settings-row-label{font-size:13.5px;font-weight:600;color:var(--ink);}
+.settings-row-val{font-size:13px;color:var(--ink-soft);}
+.tier-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.tier-badge.owner{background:var(--ocean-pale);color:var(--ocean-deep);}
+.tier-badge.staff{background:var(--sand-bg);color:var(--sand);}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="dash-hero">
+    <div class="dash-hero-top">
+      <div><div class="dash-eyebrow">Liwliwa Beach House</div><div class="dash-date" id="d-date">Loading…</div></div>
+      <div style="display:flex;gap:8px;">
+        <button class="hairline-btn" id="fs-toggle-btn" onclick="toggleFullscreen()" title="Full-screen view">⛶</button>
+        <button class="hairline-btn" onclick="refreshAll()">↻</button>
+      </div>
+    </div>
+    <div class="unit-status-row">
+      <div class="unit-card" id="ucard-a">
+        <div class="u-badge">A</div>
+        <div class="u-name">Unit A</div>
+        <div class="u-state" id="ucard-a-state">—</div>
+        <div class="u-sub" id="ucard-a-sub">—</div>
+      </div>
+      <div class="unit-card" id="ucard-b">
+        <div class="u-badge">B</div>
+        <div class="u-name">Unit B</div>
+        <div class="u-state" id="ucard-b-state">—</div>
+        <div class="u-sub" id="ucard-b-sub">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-section">
+    <div class="kpi-grid">
+      <div class="kpi-tile clickable" onclick="openDayList('checkin')"><div class="kpi-icon">🛬</div><div class="kpi-num" id="kpi-checkins">0</div><div class="kpi-label">Today's Check-ins</div></div>
+      <div class="kpi-tile clickable" onclick="openDayList('checkout')"><div class="kpi-icon">🛫</div><div class="kpi-num" id="kpi-checkouts">0</div><div class="kpi-label">Today's Check-outs</div></div>
+      <div class="kpi-tile pending clickable" onclick="switchPage('payments')"><div class="kpi-icon">💳</div><div class="kpi-num" id="kpi-pending">₱0</div><div class="kpi-label">Pending Payments</div></div>
+      <div class="kpi-tile"><div class="kpi-icon">🏝️</div><div class="kpi-num" id="kpi-occ">0%</div><div class="kpi-label">Occupancy</div></div>
+      <div class="kpi-tile rev full"><div class="kpi-icon">₱</div><div class="kpi-num" id="kpi-rev">₱0</div><div class="kpi-label">Monthly Revenue</div></div>
+    </div>
+  </div>
+
+  <div class="dash-section" id="d-pending-section" style="display:none;">
+    <div class="section-title">Pending Review</div>
+    <div id="d-pending-list"></div>
+  </div>
+
+  <div class="dash-section" style="padding-bottom:24px;">
+    <div class="section-title">Quick Links</div>
+    <div class="card" style="display:flex;flex-direction:column;gap:2px;padding:6px 16px;">
+      <button onclick="switchPage('reservations')" style="width:100%;text-align:left;padding:12px 0;border:none;background:none;font-size:14px;font-weight:600;color:var(--ink);border-bottom:1px solid var(--border);">📅 View all reservations</button>
+      <button onclick="switchPage('payments')" style="width:100%;text-align:left;padding:12px 0;border:none;background:none;font-size:14px;font-weight:600;color:var(--ink);">💰 Review outstanding balances</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2: RESERVATIONS -->
+<div class="page" id="page-reservations">
+  <div class="resv-header">
+    <div class="resv-hdr-top">
+      <div><div class="resv-title">Reservations</div><div class="resv-sub">Calendar, list &amp; search in one place</div></div>
+      <div class="resv-hdr-btns">
+        <div style="position:relative;"><button class="hairline-btn" onclick="resvRefresh()">↻</button><div class="sync-dot" id="r-sync"></div></div>
+      </div>
+    </div>
+    <div class="unit-tabs">
+      <button class="unit-tab active-a" id="r-tab-a" onclick="resvSwitchUnit('a')">Unit A</button>
+      <button class="unit-tab" id="r-tab-b" onclick="resvSwitchUnit('b')">Unit B</button>
+    </div>
+    <div class="search-row">
+      <input class="search-input" id="r-search" type="text" placeholder="Search guest name…" oninput="resvSearchInput(this.value)"/>
+    </div>
+  </div>
+
+  <div class="chip-row" id="r-chips">
+    <button class="chip sel" id="rf-all" onclick="resvSetFilter('all')">All</button>
+    <button class="chip" id="rf-reserved" onclick="resvSetFilter('reserved')">📋 Reserved</button>
+    <button class="chip" id="rf-occupied" onclick="resvSetFilter('occupied')">🏠 Occupied</button>
+    <button class="chip" id="rf-checkedin" onclick="resvSetFilter('checkedin')">🔑 Checked In</button>
+    <button class="chip" id="rf-unpaid" onclick="resvSetFilter('unpaid')">❌ Unpaid</button>
+    <button class="chip" id="rf-partial" onclick="resvSetFilter('partial')">⚠️ Partial</button>
+  </div>
+
+  <div class="view-toggle-row">
+    <button class="view-toggle active" id="r-btn-cal" onclick="resvSwitchView('calendar')">📅 Calendar</button>
+    <button class="view-toggle" id="r-btn-list" onclick="resvSwitchView('list')">📋 List</button>
+  </div>
+
+  <div id="r-view-cal">
+    <div class="legend-strip" id="r-legend"></div>
+    <div class="month-nav">
+      <button class="nav-btn" onclick="resvPrev()">‹</button>
+      <div class="month-title" id="r-month"></div>
+      <button class="nav-btn" onclick="resvNext()">›</button>
+    </div>
+    <div class="cal-wrap">
+      <div class="day-headers"><div class="day-head">Sun</div><div class="day-head">Mon</div><div class="day-head">Tue</div><div class="day-head">Wed</div><div class="day-head">Thu</div><div class="day-head">Fri</div><div class="day-head">Sat</div></div>
+      <div class="s-grid" id="r-cal"><div class="loading"><div class="spinner"></div></div></div>
+    </div>
+  </div>
+  <div id="r-view-list" class="list-wrap" style="display:none;padding-top:8px;"></div>
+</div>
+<button class="fab" id="resv-fab" onclick="openNewBookingModal()">＋</button>
+
+<!-- PAGE 3: PAYMENTS -->
+<div class="page" id="page-payments">
+  <div class="page-header" style="background:linear-gradient(135deg,var(--ocean) 0%,var(--ocean-deep) 60%,#083544 100%);border-radius:0 0 26px 26px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div><div class="page-h1" style="color:#fff;">Payments</div><div class="page-sub" style="color:rgba(255,255,255,0.72);">Balances &amp; payment history</div></div>
+      <button class="hairline-btn" onclick="openPayPicker()">＋</button>
+    </div>
+  </div>
+
+  <div class="dash-section">
+    <div class="section-title">Outstanding Balances</div>
+    <div id="p-outstanding"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+
+  <div class="dash-section" style="padding-bottom:24px;">
+    <div class="section-title">Payment History</div>
+    <div id="p-history"></div>
+  </div>
+</div>
+
+<!-- PAGE 4: REPORTS -->
+<div class="page" id="page-reports">
+  <div class="page-header" style="background:linear-gradient(135deg,var(--ocean) 0%,var(--ocean-deep) 60%,#083544 100%);border-radius:0 0 26px 26px;">
+    <div class="page-h1" style="color:#fff;">Reports</div>
+    <div class="page-sub" style="color:rgba(255,255,255,0.72);margin-bottom:14px;">Monthly performance overview</div>
+    <div class="unit-toggle-3">
+      <button class="ut3-btn act" id="rpt-tab-a" onclick="reportUnit('a')">Unit A</button>
+      <button class="ut3-btn" id="rpt-tab-b" onclick="reportUnit('b')">Unit B</button>
+      <button class="ut3-btn" id="rpt-tab-all" onclick="reportUnit('all')">Both</button>
+    </div>
+  </div>
+  <div class="month-nav">
+    <button class="nav-btn" onclick="reportPrev()">‹</button>
+    <div class="month-title" id="rpt-month">—</div>
+    <button class="nav-btn" onclick="reportNext()">›</button>
+  </div>
+  <div class="kpi-grid-3">
+    <div class="kpi-card"><div class="kpi-val" id="rpt-occ">—%</div><div class="kpi-lbl">Occupancy</div></div>
+    <div class="kpi-card"><div class="kpi-val" id="rpt-rev">₱—</div><div class="kpi-lbl">Revenue</div></div>
+    <div class="kpi-card"><div class="kpi-val" id="rpt-bkgs">—</div><div class="kpi-lbl">Bookings</div></div>
+  </div>
+  <div class="report-section" style="margin-bottom:24px;">
+    <div class="report-sec-head">Revenue Breakdown</div>
+    <div class="report-row"><span class="report-key">✅ Paid</span><span class="report-val" style="color:var(--green);" id="rpt-paid">₱0</span></div>
+    <div class="report-row"><span class="report-key">⚠️ Partial</span><span class="report-val" style="color:var(--amber);" id="rpt-part">₱0</span></div>
+    <div class="report-row"><span class="report-key">❌ Unpaid</span><span class="report-val" style="color:var(--red);" id="rpt-unp">₱0</span></div>
+    <div class="report-total-row"><span>Total Revenue</span><span id="rpt-total">₱0</span></div>
+  </div>
+</div>
+
+<!-- PAGE 5: SETTINGS -->
+<div class="page" id="page-settings">
+  <div class="page-header">
+    <div class="page-h1">Settings</div>
+    <div class="page-sub">Rates, bank details, policy &amp; access</div>
+  </div>
+
+  <div class="settings-group">
+    <div class="section-title">Room Rates</div>
+    <div class="settings-card">
+      <div class="form-group"><div class="form-label">📅 Weekday — Sun to Thu (₱/night)</div><input class="form-input" id="set-wd" type="number"/></div>
+      <div class="form-group"><div class="form-label">🎉 Weekend — Fri &amp; Sat (₱/night)</div><input class="form-input" id="set-we" type="number"/></div>
+      <div class="form-group"><div class="form-label">🎄 Holiday Rate (₱/night)</div><input class="form-input" id="set-hol" type="number"/></div>
+      <div class="form-group" style="margin-bottom:6px;"><div class="form-label">🗓️ Holiday Dates (YYYY-MM-DD, one per line)</div><textarea class="form-input" id="set-hols" rows="3" style="resize:none;"></textarea></div>
+      <div class="settings-note">These rates drive price estimates shown here and to guests, and apply to new bookings. Note: the guest booking form's own server also has a default rate table — keep both in sync for consistent pricing.</div>
+      <button class="btn-primary" style="margin-top:12px;" onclick="saveRatesSettings()">Save Rates</button>
+    </div>
+  </div>
+
+  <div class="settings-group">
+    <div class="section-title">Bank Details</div>
+    <div class="settings-card">
+      <div class="form-group"><div class="form-label">GCash Account Name</div><input class="form-input" id="set-bank-name" type="text" placeholder="Liwliwa Beach House"/></div>
+      <div class="form-group" style="margin-bottom:6px;"><div class="form-label">GCash Number</div><input class="form-input" id="set-bank-number" type="text" placeholder="09XXXXXXXXX"/></div>
+      <div class="settings-note">Shown automatically in the down-payment request message sent to guests.</div>
+      <button class="btn-primary" style="margin-top:12px;" onclick="saveBankSettings()">Save Bank Details</button>
+    </div>
+  </div>
+
+  <div class="settings-group">
+    <div class="section-title">Cancellation Policy</div>
+    <div class="settings-card">
+      <div class="form-group" style="margin-bottom:6px;"><textarea class="form-input" id="set-policy" rows="5" style="resize:none;" placeholder="e.g. Down payments are non-refundable. Full refund if cancelled 7+ days before check-in…"></textarea></div>
+      <div class="settings-note">Reference text for your own use when messaging guests about cancellations.</div>
+      <button class="btn-primary" style="margin-top:12px;" onclick="savePolicySettings()">Save Policy</button>
+    </div>
+  </div>
+
+  <div class="settings-group" style="margin-bottom:30px;">
+    <div class="section-title">Users &amp; Access</div>
+    <div class="settings-card">
+      <div class="settings-row"><span class="settings-row-label">Owner access</span><span class="tier-badge owner">Full access</span></div>
+      <div class="settings-row"><span class="settings-row-label">Your session</span><span class="settings-row-val" id="set-pin-status">Not signed in</span></div>
+      <div class="settings-note">Your Owner PIN is configured in the Google Apps Script backend (OWNER_PIN constant) and can't be changed from this app. Use the button below if you need to re-enter your PIN on this device.</div>
+      <button class="btn-secondary" style="margin-top:12px;" onclick="signOutPin()">Forget saved PIN on this device</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-item active" id="nav-dashboard" onclick="switchPage('dashboard')"><div class="nav-icon">🏠</div><div class="nav-label">Dashboard</div></button>
+  <button class="nav-item" id="nav-reservations" onclick="switchPage('reservations')"><div class="nav-icon">📅</div><div class="nav-label">Reservations</div></button>
+  <button class="nav-item" id="nav-payments" onclick="switchPage('payments')"><div class="nav-icon">💰</div><div class="nav-label">Payments</div></button>
+  <button class="nav-item" id="nav-reports" onclick="switchPage('reports')"><div class="nav-icon">📊</div><div class="nav-label">Reports</div></button>
+  <button class="nav-item" id="nav-settings" onclick="switchPage('settings')"><div class="nav-icon">⚙️</div><div class="nav-label">Settings</div></button>
+</div>
+
+<!-- MODAL: Booking Detail -->
+<div class="overlay hidden" id="modal-detail" onclick="closeModal('detail')"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-handle"></div><div id="sd-unit-tag" class="unit-tag ua">Unit A</div><div class="sheet-title" id="sd-date"></div><div id="sd-body"></div></div></div>
+
+<!-- MODAL: New / Add Booking -->
+<div class="overlay hidden" id="modal-add" onclick="closeModal('add')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div><div class="sheet-title">New Booking</div>
+    <div class="unit-tabs" style="margin-bottom:14px;">
+      <button class="unit-tab active-a" id="add-tab-a" onclick="addSelUnit('a')">Unit A</button>
+      <button class="unit-tab" id="add-tab-b" onclick="addSelUnit('b')">Unit B</button>
+    </div>
+    <div class="form-group"><div class="form-label">Guest Name *</div><input class="form-input" id="sf-guest" type="text" placeholder="e.g. Juan dela Cruz"/></div>
+    <div class="form-group"><div class="form-label">Contact Number</div><input class="form-input" id="sf-contact" type="tel" placeholder="09xxxxxxxxx"/></div>
+    <div class="form-row"><div class="form-group"><div class="form-label">Check-in *</div><input class="form-input" id="sf-ci" type="date" onchange="staffDateChange()"/></div><div class="form-group"><div class="form-label">Check-out *</div><input class="form-input" id="sf-co" type="date" onchange="staffDateChange()"/></div></div>
+    <div class="form-row"><div class="form-group"><div class="form-label">Nights</div><input class="form-input" id="sf-nights" type="number" value="1" min="1" readonly style="background:#f2f5f6;"/></div><div class="form-group"><div class="form-label">Pax</div><input class="form-input" id="sf-pax" type="number" value="1" min="1"/></div></div>
+    <div class="card" id="sf-pbox" style="display:none;background:var(--ocean-pale);border:none;padding:12px 14px;margin-bottom:14px;">
+      <div style="font-size:11px;font-weight:800;color:var(--ocean-deep);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Price Breakdown</div>
+      <div id="sf-plines"></div>
+      <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:var(--ocean-deep);border-top:1px solid #bcdbe3;padding-top:6px;margin-top:6px;" id="sf-ptotal"></div>
+    </div>
+    <input type="hidden" id="sf-rate" value="0"/><input type="hidden" id="sf-total" value="0"/>
+    <div class="form-group"><div class="form-label">Payment Status</div><div class="pay-picker"><button class="pay-opt" id="spay-paid" onclick="staffSelPay('paid')">✅ Paid</button><button class="pay-opt" id="spay-partial" onclick="staffSelPay('partial')">⚠️ Partial</button><button class="pay-opt" id="spay-unpaid" onclick="staffSelPay('unpaid')">❌ Unpaid</button></div></div>
+    <div class="form-group"><div class="form-label">Booking Status</div><div class="status-picker"><button class="status-opt" id="sopt-reserved" onclick="staffSelSt('reserved')">📋 Reserved</button><button class="status-opt" id="sopt-occupied" onclick="staffSelSt('occupied')">🏠 Occupied</button></div></div>
+    <div class="form-group"><div class="form-label">Note</div><input class="form-input" id="sf-note" type="text" placeholder="Any special requests?"/></div>
+    <button class="btn-primary" id="s-save-btn" onclick="staffSave()">Save Booking</button>
+    <button class="btn-secondary" onclick="closeModal('add')">Cancel</button>
+  </div>
+</div>
+
+<!-- MODAL: Edit Booking -->
+<div class="overlay hidden" id="modal-edit" onclick="closeModal('edit')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div><div id="se-unit-tag" class="unit-tag ua">Unit A</div><div class="sheet-title">Edit Booking</div>
+    <div id="se-info" style="background:var(--ground);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px;color:var(--ink);font-weight:600;"></div>
+    <div class="form-group"><div class="form-label">Payment Status</div><div class="pay-picker"><button class="pay-opt" id="epay-paid" onclick="editSelPay('paid')">✅ Paid</button><button class="pay-opt" id="epay-partial" onclick="editSelPay('partial')">⚠️ Partial</button><button class="pay-opt" id="epay-unpaid" onclick="editSelPay('unpaid')">❌ Unpaid</button></div></div>
+    <div class="form-group"><div class="form-label">Booking Status</div><div class="status-picker"><button class="status-opt" id="eopt-reserved" onclick="editSelSt('reserved')">📋 Reserved</button><button class="status-opt" id="eopt-occupied" onclick="editSelSt('occupied')">🏠 Occupied</button></div></div>
+    <div class="form-group"><div class="form-label">Override Total (₱) — optional</div><input class="form-input" id="se-total" type="number" placeholder="Leave blank to keep original"/></div>
+    <button class="btn-primary" onclick="staffSaveEdit()">Save Changes</button>
+    <button class="btn-secondary" style="margin-top:8px;" onclick="closeModal('edit')">Cancel</button>
+  </div>
+</div>
+
+<!-- MODAL: Change Dates (extend / shorten / move an existing booking) -->
+<div class="overlay hidden" id="modal-editdates" onclick="closeModal('editdates')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div><div id="ed-unit-tag" class="unit-tag ua">Unit A</div><div class="sheet-title">Change Dates</div>
+    <div id="ed-info" style="background:var(--ground);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px;color:var(--ink);font-weight:600;"></div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">New Check-in *</div><input class="form-input" id="ed-ci" type="date" onchange="editDatesChange()"/></div>
+      <div class="form-group"><div class="form-label">New Check-out *</div><input class="form-input" id="ed-co" type="date" onchange="editDatesChange()"/></div>
+    </div>
+    <div class="form-group"><div class="form-label">Nights</div><input class="form-input" id="ed-nights" type="number" value="1" min="1" readonly style="background:#f2f5f6;"/></div>
+    <div class="card" id="ed-pbox" style="display:none;background:var(--ocean-pale);border:none;padding:12px 14px;margin-bottom:14px;">
+      <div style="font-size:11px;font-weight:800;color:var(--ocean-deep);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Recalculated Price</div>
+      <div id="ed-plines"></div>
+      <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:var(--ocean-deep);border-top:1px solid #bcdbe3;padding-top:6px;margin-top:6px;" id="ed-ptotal"></div>
+      <div class="settings-note" style="margin-top:6px;">Price is recalculated automatically from current rates. Use "Edit Payment / Status → Override Total" afterward if you need a different amount.</div>
+    </div>
+    <button class="btn-primary" onclick="confirmEditDates()">Save New Dates</button>
+    <button class="btn-secondary" style="margin-top:8px;" onclick="closeModal('editdates')">Cancel</button>
+  </div>
+</div>
+
+<!-- MODAL: Rates (shortcut from Reservations header, mirrors Settings) -->
+<!-- MODAL: Send DP Request -->
+<div class="overlay hidden" id="modal-dp" onclick="closeModal('dp')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div id="dp-step1">
+      <div class="sheet-title">Send Down Payment Request</div>
+      <div class="dp-summary" id="dp-summary"></div>
+      <div class="form-label">Payment due within</div>
+      <div class="dp-due-picker">
+        <button class="dp-due-opt sel" id="dp-due-12" onclick="dpSelectDue(12)">12 hours</button>
+        <button class="dp-due-opt" id="dp-due-24" onclick="dpSelectDue(24)">24 hours</button>
+      </div>
+      <button class="btn-primary" onclick="confirmSendDP()">📲 Send DP Request</button>
+      <button class="btn-secondary" onclick="closeModal('dp')">Cancel</button>
+    </div>
+    <div id="dp-step2" style="display:none;">
+      <div class="sheet-title">Message Ready</div>
+      <div class="pending-meta" style="text-align:center;margin-bottom:14px;">Copy this and send via Messenger or SMS</div>
+      <div class="msg-box" id="dp-message"></div>
+      <button class="btn-primary" onclick="copyDPMessage()">📋 Copy Message</button>
+      <button class="btn-secondary" onclick="closeModal('dp');fetchAll();">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add Payment -->
+<div class="overlay hidden" id="modal-pay" onclick="closeModal('pay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Add Payment</div>
+    <div class="dp-summary" id="pay-summary"></div>
+    <div class="form-group">
+      <div class="form-label">Payment Method</div>
+      <div class="method-picker">
+        <button class="method-opt sel" id="pmeth-gcash" onclick="paySelMethod('gcash')">GCash</button>
+        <button class="method-opt" id="pmeth-cash" onclick="paySelMethod('cash')">Cash</button>
+        <button class="method-opt" id="pmeth-bank_transfer" onclick="paySelMethod('bank_transfer')">Bank</button>
+        <button class="method-opt" id="pmeth-other" onclick="paySelMethod('other')">Other</button>
+      </div>
+    </div>
+    <div class="form-group"><div class="form-label">Reference Number — optional</div><input class="form-input" id="pay-reference" type="text" placeholder="e.g. 123456789"/></div>
+    <div class="form-group"><div class="form-label">Amount (₱)</div><input class="form-input" id="pay-amount" type="number" placeholder="0"/></div>
+    <div class="form-group"><div class="form-label">Date Received</div><input class="form-input" id="pay-date" type="date"/></div>
+    <button class="btn-primary" onclick="confirmAddPayment()">💾 Save Payment</button>
+    <button class="btn-secondary" onclick="closeModal('pay')">Cancel</button>
+  </div>
+</div>
+
+<!-- MODAL: Pick a booking to record payment against -->
+<div class="overlay hidden" id="modal-paypick" onclick="closeModal('paypick')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div><div class="sheet-title">Record Payment</div>
+    <div class="pending-meta" style="text-align:center;margin-bottom:12px;">Select a booking</div>
+    <div id="paypick-list"></div>
+    <button class="btn-secondary" onclick="closeModal('paypick')">Cancel</button>
+  </div>
+</div>
+
+<!-- MODAL: Day List (Today's Check-ins / Check-outs detail) -->
+<div class="overlay hidden" id="modal-daylist" onclick="closeModal('daylist')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div><div class="sheet-title" id="dl-title">Today</div>
+    <div id="dl-list"></div>
+    <button class="btn-secondary" onclick="closeModal('daylist')">Close</button>
+  </div>
+</div>
+
+<!-- MODAL: Smart Messaging -->
+<div class="overlay hidden" id="modal-msg" onclick="closeModal('msg')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="msg-title">Message Ready</div>
+    <div class="pending-meta" style="text-align:center;margin-bottom:14px;">Copy this and send via Messenger or SMS</div>
+    <div class="msg-box" id="msg-body"></div>
+    <button class="btn-primary" onclick="copyGenMessage()">📋 Copy Message</button>
+    <button class="btn-secondary" onclick="closeModal('msg')">Close</button>
+  </div>
+</div>
+
+<!-- MODAL: Custom Confirm (replaces native confirm() — see note below) -->
+<div class="overlay hidden" id="modal-confirm">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="confirm-title">Please Confirm</div>
+    <div class="pending-meta" style="margin-bottom:20px;white-space:pre-wrap;" id="confirm-message"></div>
+    <button class="btn-primary" id="confirm-ok-btn">Confirm</button>
+    <button class="btn-secondary" id="confirm-cancel-btn">Cancel</button>
+  </div>
+</div>
+
+<!-- MODAL: Custom PIN Entry (replaces native prompt() — see note below) -->
+<div class="overlay hidden" id="modal-pin-entry">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">🔐 Enter Owner PIN</div>
+    <div class="form-group"><input class="form-input" id="pin-entry-input" type="password" inputmode="numeric" autocomplete="off" placeholder="Owner PIN"/></div>
+    <button class="btn-primary" id="pin-entry-ok">Continue</button>
+    <button class="btn-secondary" id="pin-entry-cancel">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+// ══════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwXaLx-e-NUSlPinYP90UgIOEFdLfHGJHr-u1iXt-SqxWgUPuyYAthOQ8iBSGMYZR0h/exec';
+const UNIT_NAMES={a:'Unit A',b:'Unit B'};
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const RATES_KEY='liwliwa_rates_v1';
+const LOCAL_KEY='liwliwa_v6';
+const QUEUE_KEY='liwliwa_q6';
+const BANK_KEY='liwliwa_bank_v1';
+const POLICY_KEY='liwliwa_policy_v1';
+const MAX_NIGHTS=30;
+const S_CFG={reserved:{color:'#b3781f',bg:'#faf1e2',label:'Reserved',emoji:'📋'},occupied:{color:'#c1504b',bg:'#f8e9e8',label:'Occupied',emoji:'🏠'}};
+const P_CFG={paid:{color:'#2f9e5b',bg:'#e5f5eb',label:'Paid',emoji:'✅'},partial:{color:'#b3781f',bg:'#faf1e2',label:'Partial',emoji:'⚠️'},unpaid:{color:'#c1504b',bg:'#f8e9e8',label:'Unpaid',emoji:'❌'}};
+const STAGE_CFG={
+  available:{color:'#2f9e5b',bg:'#e5f5eb',label:'Available',emoji:'🟢'},
+  pending:{color:'#b3781f',bg:'#fdf6e3',label:'Pending Review',emoji:'🟡'},
+  dp_requested:{color:'#a8703f',bg:'#f4ece1',label:'Awaiting DP',emoji:'🟠'},
+  confirmed:{color:'#12718f',bg:'#e6f2f5',label:'Confirmed',emoji:'🔵'},
+  checked_in:{color:'#0e7490',bg:'#cffafe',label:'Checked In',emoji:'🔑'},
+  checked_out:{color:'#54666f',bg:'#eef2f3',label:'Checked Out',emoji:'⚫'},
+  cancelled:{color:'#c1504b',bg:'#f8e9e8',label:'Cancelled',emoji:'🔴'},
+  expired:{color:'#8b98a1',bg:'#f5f8f9',label:'Expired',emoji:'⚪'},
+};
+function calStage(b){
+  if(!b)return'available';
+  if(b.stage==='checked_out')return'checked_out';
+  if(b.stage==='checked_in')return'checked_in';
+  if(b.stage==='cancelled')return'cancelled';
+  if(b.stage==='pending')return'pending';
+  if(b.stage==='dp_requested')return(b.dpDue&&new Date(b.dpDue)<=new Date())?'expired':'dp_requested';
+  if(b.stage==='confirmed')return'confirmed';
+  return'confirmed';
+}
+function detailStage(b){
+  if(!b)return'available';
+  if(b.stage==='checked_out')return'checked_out';
+  if(b.stage==='checked_in')return'checked_in';
+  if(b.stage==='cancelled')return'cancelled';
+  if(b.stage==='pending')return'pending';
+  if(b.stage==='dp_requested')return(b.dpDue&&new Date(b.dpDue)<=new Date())?'expired':'dp_requested';
+  if(b.stage==='confirmed')return'confirmed';
+  return'confirmed';
+}
+
+const TODAY=new Date();
+const TK=fmtK(TODAY);
+
+// ══════════════════════════════════════════
+// SHARED HELPERS
+// ══════════════════════════════════════════
+function fmtK(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function addD(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function toM(n){return '₱'+Math.round(n||0).toLocaleString();}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+// BUG FIX: JSON.stringify() output contains double quotes, which — if
+// dropped directly into a double-quoted onclick="..." HTML attribute —
+// terminates the attribute early and silently breaks the button. This
+// escapes those quotes as &quot; so the browser's HTML parser passes
+// them through as literal characters, and only decodes them back to "
+// when handing the attribute's contents to the JS engine (by which
+// point they're safely inside the attribute, not ending it early).
+function attrSafeJSON(obj){return JSON.stringify(obj).replace(/"/g,'&quot;');}
+function parsePayLog(v){if(!v)return[];try{const a=JSON.parse(v);return Array.isArray(a)?a:[];}catch(e){return[];}}
+function payReceived(b){return(b.paymentLog||[]).reduce((s,p)=>s+(parseFloat(p.amount)||0),0);}
+function payBalance(b){return Math.max((parseFloat(b.total)||0)-payReceived(b),0);}
+const PAY_METHOD_LABEL={gcash:'GCash',cash:'Cash',bank_transfer:'Bank Transfer',other:'Other'};
+function fmtPayDate(iso){try{const d=new Date(iso+'T00:00:00');return d.toLocaleDateString('en-PH',{month:'long',day:'numeric'});}catch(e){return iso||'';}}
+function closeModal(n){document.getElementById('modal-'+n).classList.add('hidden');}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+function set(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+function setH(id,v){const e=document.getElementById(id);if(e)e.innerHTML=v;}
+
+// ══════════════════════════════════════════
+// DATA STORE
+// ══════════════════════════════════════════
+let BK={a:{},b:{}};
+
+const OWNER_PIN_KEY='liwliwa_owner_pin';
+let ownerPin=localStorage.getItem(OWNER_PIN_KEY)||null;
+let offQ=JSON.parse(localStorage.getItem(QUEUE_KEY)||'[]');
+
+function loadLocal(){try{return JSON.parse(localStorage.getItem(LOCAL_KEY))||{a:{},b:{}};}catch(e){return{a:{},b:{}};}}
+function saveLocal(){localStorage.setItem(LOCAL_KEY,JSON.stringify(BK));}
+function saveQ(){localStorage.setItem(QUEUE_KEY,JSON.stringify(offQ));}
+function updPending(){const dot=document.getElementById('r-sync');if(dot)dot.className='sync-dot'+(offQ.length?' syncing':'');}
+// Staff app removed — this app is now owner-only, so every write action
+// uses the single Owner PIN. Kept as its own function name (requirePin)
+// since it's called from many places below; it's just an alias now.
+async function requirePin(){return requireOwnerPin();}
+async function requireOwnerPin(){
+  if(ownerPin)return ownerPin;
+  const p=await askPin();
+  if(p===null)return null;
+  ownerPin=p.trim();
+  localStorage.setItem(OWNER_PIN_KEY,ownerPin);
+  return ownerPin;
+}
+// Custom PIN-entry modal — replaces window.prompt(), which many mobile
+// browsers and "installed"/standalone PWA contexts silently suppress
+// (auto-returns null with no dialog ever shown), which used to make PIN
+// entry — and everything gated behind it — fail with no visible cause.
+function askPin(){
+  return new Promise(resolve=>{
+    const modal=document.getElementById('modal-pin-entry');
+    const input=document.getElementById('pin-entry-input');
+    const okBtn=document.getElementById('pin-entry-ok');
+    const cancelBtn=document.getElementById('pin-entry-cancel');
+    input.value='';
+    modal.classList.remove('hidden');
+    setTimeout(()=>input.focus(),150);
+    function cleanup(result){modal.classList.add('hidden');okBtn.onclick=null;cancelBtn.onclick=null;input.onkeydown=null;resolve(result);}
+    okBtn.onclick=()=>cleanup(input.value.trim()||null);
+    cancelBtn.onclick=()=>cleanup(null);
+    input.onkeydown=(e)=>{if(e.key==='Enter'){e.preventDefault();cleanup(input.value.trim()||null);}};
+  });
+}
+// Custom confirm modal — replaces window.confirm() for the exact same
+// reason as askPin() above. Every destructive/important action (Cancel,
+// Check In, Check Out, Remove Payment, Remove Booking) now goes through
+// this instead, so the whole app behaves consistently across platforms.
+function showConfirm(message,confirmLabel){
+  return new Promise(resolve=>{
+    document.getElementById('confirm-message').textContent=message;
+    const okBtn=document.getElementById('confirm-ok-btn');
+    const cancelBtn=document.getElementById('confirm-cancel-btn');
+    okBtn.textContent=confirmLabel||'Confirm';
+    const modal=document.getElementById('modal-confirm');
+    modal.classList.remove('hidden');
+    function cleanup(result){modal.classList.add('hidden');okBtn.onclick=null;cancelBtn.onclick=null;resolve(result);}
+    okBtn.onclick=()=>cleanup(true);
+    cancelBtn.onclick=()=>cleanup(false);
+  });
+}
+function handleUnauth(){ownerPin=null;localStorage.removeItem(OWNER_PIN_KEY);showToast('❌ Incorrect PIN');}
+function signOutPin(){ownerPin=null;localStorage.removeItem(OWNER_PIN_KEY);showToast('🔓 PIN forgotten — you will be asked again next refresh');settingsRender();}
+
+BK=loadLocal();
+
+// RATES
+let RATES=(()=>{try{return JSON.parse(localStorage.getItem(RATES_KEY))||defRates();}catch(e){return defRates();}})();
+function defRates(){return{weekday:2500,weekend:3500,holiday:4500,holidays:[]};}
+function getRateForDate(k){if((RATES.holidays||[]).includes(k))return RATES.holiday;const d=new Date(k+'T00:00:00').getDay();return(d===5||d===6)?RATES.weekend:RATES.weekday;}
+function calcBD(ci,co){
+  if(!ci||!co)return null;
+  const s=new Date(ci+'T00:00:00'),e=new Date(co+'T00:00:00');
+  const n=Math.round((e-s)/86400000);if(n<1)return null;
+  let total=0,lines=[],i=0;
+  while(i<n){const d=new Date(s);d.setDate(d.getDate()+i);const k=fmtK(d),rate=getRateForDate(k);let cnt=1;
+    while(i+cnt<n){const d2=new Date(s);d2.setDate(d2.getDate()+i+cnt);if(getRateForDate(fmtK(d2))===rate)cnt++;else break;}
+    total+=rate*cnt;const isH=(RATES.holidays||[]).includes(k),isW=new Date(k+'T00:00:00').getDay()===5||new Date(k+'T00:00:00').getDay()===6;
+    lines.push({label:isH?'Holiday':isW?'Weekend':'Weekday',nights:cnt,rate,subtotal:rate*cnt});i+=cnt;}
+  return{nights:n,total,lines};
+}
+
+// BANK DETAILS
+function loadBank(){try{return JSON.parse(localStorage.getItem(BANK_KEY))||{name:'Liwliwa Beach House',number:'09XXXXXXXXX'};}catch(e){return{name:'Liwliwa Beach House',number:'09XXXXXXXXX'};}}
+let BANK=loadBank();
+function saveBank(){localStorage.setItem(BANK_KEY,JSON.stringify(BANK));}
+
+// CANCELLATION POLICY (reference text only)
+function loadPolicy(){return localStorage.getItem(POLICY_KEY)||'Down payments are non-refundable once received. Full refund if cancelled at least 7 days before check-in; 50% refund within 3-6 days; no refund within 48 hours of check-in.';}
+let POLICY=loadPolicy();
+function savePolicy(){localStorage.setItem(POLICY_KEY,POLICY);}
+
+// ══════════════════════════════════════════
+// FETCH FROM GOOGLE SHEETS
+// ══════════════════════════════════════════
+let fetchLock=false;
+async function fetchAll(){
+  if(fetchLock)return;fetchLock=true;
+  const dot=document.getElementById('r-sync');if(dot)dot.className='sync-dot syncing';
+  try{
+    const from=fmtK(addD(TODAY,-60)),to=fmtK(addD(TODAY,120));
+    const pin=await requireOwnerPin();
+    let url=SCRIPT_URL+'?action=get&from='+from+'&to='+to;
+    if(pin)url+='&pin='+encodeURIComponent(pin);
+    const res=await fetch(url);
+    const rows=await res.json();
+    BK={a:{},b:{}};
+    (rows||[]).forEach(r=>{
+      if(!r.date)return;
+      const u=(r.unit||'a').toLowerCase().trim(),k=r.date.trim();
+      if(!BK[u])BK[u]={};
+      BK[u][k]={date:k,unit:u,guest:r.guest||'',contact:r.contact||'',checkin:r.checkin||k,checkout:r.checkout||'',nights:parseInt(r.nights)||1,pax:parseInt(r.pax)||1,rate:parseFloat(r.rate)||0,total:parseFloat(r.total)||0,payment:r.payment||'unpaid',status:r.status||'reserved',note:r.note||'',stage:r.stage||'confirmed',dpAmount:parseFloat(r.dpamount)||0,dpDue:r.dpdue||'',paymentLog:parsePayLog(r.paymentlog),source:r.source||'guest'};
+    });
+    saveLocal();
+    if(dot)dot.className='sync-dot';
+  }catch(e){if(dot)dot.className='sync-dot offline';}
+  finally{fetchLock=false;}
+  renderAll();
+}
+
+function renderAll(){dashRender();resvRender();paymentsHistory();}
+async function refreshAll(){showToast('🔄 Refreshing…');await fetchAll();}
+
+// ══════════════════════════════════════════
+// PAGE SWITCHING
+// ══════════════════════════════════════════
+function switchPage(p){
+  ['dashboard','reservations','payments','reports','settings'].forEach(n=>{
+    document.getElementById('page-'+n).classList.toggle('active',n===p);
+    document.getElementById('nav-'+n).classList.toggle('active',n===p);
+  });
+  document.getElementById('resv-fab').classList.toggle('show',p==='dashboard'||p==='reservations');
+  if(p==='settings')settingsRender();
+  if(p==='payments')paymentsRender();
+  if(p==='reports')reportRender();
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function dashRender(){
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  set('d-date',`${days[TODAY.getDay()]}, ${MONTHS[TODAY.getMonth()]} ${TODAY.getDate()}, ${TODAY.getFullYear()}`);
+  dashUnitCards();dashKPIs();dashPending();
+}
+
+function dashUnitCards(){
+  ['a','b'].forEach(u=>{
+    const bk=BK[u]||{};
+    const cur=Object.values(bk).find(b=>b.checkin<=TK&&b.checkout>TK&&detailStage(b)!=='cancelled'&&detailStage(b)!=='pending');
+    const card=document.getElementById('ucard-'+u);
+    if(cur){
+      card.classList.add('occ');
+      set('ucard-'+u+'-state','Occupied');
+      set('ucard-'+u+'-sub',cur.guest.split(' ')[0]+' · out '+cur.checkout);
+    }else{
+      card.classList.remove('occ');
+      set('ucard-'+u+'-state','Available');
+      set('ucard-'+u+'-sub','Ready to book');
+    }
+  });
+}
+
+function dashKPIs(){
+  const dm=new Date(TODAY.getFullYear(),TODAY.getMonth()+1,0).getDate();
+  const ms=`${TODAY.getFullYear()}-${String(TODAY.getMonth()+1).padStart(2,'0')}-01`;
+  const me=`${TODAY.getFullYear()}-${String(TODAY.getMonth()+1).padStart(2,'0')}-${String(dm).padStart(2,'0')}`;
+  let ciCount=0,coCount=0,nights=0,rev=0,pendingAmt=0;
+  const seen=new Set();
+  ['a','b'].forEach(u=>{Object.values(BK[u]||{}).forEach(b=>{
+    if(b.date>=ms&&b.date<=me)nights++;
+    const gk=u+'|'+b.guest+'|'+b.checkin;
+    if(seen.has(gk))return;seen.add(gk);
+    const st=detailStage(b);
+    if((st==='confirmed'||st==='checked_in')&&b.checkin===TK)ciCount++;
+    if((st==='confirmed'||st==='checked_in')&&b.checkout===TK)coCount++;
+    if((st==='confirmed'||st==='dp_requested'||st==='checked_in')&&b.checkin>=ms&&b.checkin<=me)rev+=parseFloat(b.total)||0;
+    if(st==='confirmed'||st==='dp_requested'||st==='checked_in')pendingAmt+=payBalance(b);
+  });});
+  set('kpi-checkins',ciCount);
+  set('kpi-checkouts',coCount);
+  set('kpi-pending',toM(pendingAmt));
+  set('kpi-occ',Math.round((nights/(dm*2))*100)+'%');
+  set('kpi-rev',toM(rev));
+}
+
+function openDayList(type){
+  const items=[];const seen=new Set();
+  ['a','b'].forEach(u=>{Object.values(BK[u]||{}).forEach(b=>{
+    const st=detailStage(b);
+    if(st!=='confirmed'&&st!=='checked_in')return;
+    if(type==='checkin'&&b.checkin!==TK)return;
+    if(type==='checkout'&&b.checkout!==TK)return;
+    const gk=u+'|'+b.guest+'|'+b.checkin;if(seen.has(gk))return;seen.add(gk);
+    items.push(b);
+  });});
+  set('dl-title',type==='checkin'?"Today's Check-ins":"Today's Check-outs");
+  const el=document.getElementById('dl-list');
+  if(!items.length){el.innerHTML=`<div class="empty">Nothing ${type==='checkin'?'arriving':'departing'} today</div>`;}
+  else{
+    el.innerHTML=items.map(b=>`<button class="pick-card" onclick="openDayListDetail('${b.unit}','${b.checkin}')"><div><div class="pick-name">${esc(b.guest)}</div><div class="pick-meta">${UNIT_NAMES[b.unit]||b.unit} · ${esc(b.checkin)} → ${esc(b.checkout)} · ${b.nights}n${b.contact?' · '+esc(b.contact):''}</div></div><span style="color:var(--ocean);font-size:18px;">›</span></button>`).join('');
+  }
+  document.getElementById('modal-daylist').classList.remove('hidden');
+}
+function openDayListDetail(unit,checkin){
+  closeModal('daylist');
+  _rUnit=unit;
+  resvDetail(checkin);
+}
+
+// ══════════════════════════════════════════
+// PENDING REVIEW — guest requests awaiting owner action
+// ══════════════════════════════════════════
+function findBookingByCheckin(unit,checkin){
+  const rows=Object.values(BK[unit]||{}).filter(b=>b.checkin===checkin);
+  return rows[0]||null;
+}
+function dueParts(iso){
+  try{const d=new Date(iso);return{date:d.toLocaleDateString('en-PH',{month:'long',day:'numeric'}),time:d.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit',hour12:true})};}catch(e){return{date:'—',time:''};}
+}
+function remainingInfo(iso){
+  try{const diffMs=new Date(iso)-new Date();if(diffMs<=0)return{text:'Expired',urgent:true,expired:true};
+    const totalMin=Math.floor(diffMs/60000);const h=Math.floor(totalMin/60),m=totalMin%60;
+    return{text:h>0?`${h}h ${m}m`:`${m}m`,urgent:diffMs<=3600000,expired:false};}catch(e){return{text:'—',urgent:false,expired:false};}
+}
+function hoursUntil(iso){try{const diffMs=new Date(iso)-new Date();return Math.max(Math.ceil(diffMs/3600000),1);}catch(e){return 1;}}
+
+let _expirySyncQueued=false;
+function dashPending(){
+  const items=[];const seen=new Set();
+  ['a','b'].forEach(u=>{Object.values(BK[u]||{}).forEach(b=>{
+    if(b.stage!=='pending'&&b.stage!=='dp_requested')return;
+    const gk=u+'|'+b.checkin;if(seen.has(gk))return;seen.add(gk);
+    items.push(b);
+  });});
+  items.sort((a,b)=>a.checkin<b.checkin?-1:1);
+  const wrap=document.getElementById('d-pending-section');
+  const list=document.getElementById('d-pending-list');
+  if(!items.length){wrap.style.display='none';list.innerHTML='';return;}
+  wrap.style.display='';
+  let anyJustExpired=false;
+  list.innerHTML=items.map(b=>{
+    const isDp=b.stage==='dp_requested';
+    let expiryHtml='';let expired=false;
+    if(isDp&&b.dpDue){
+      const parts=dueParts(b.dpDue);const rem=remainingInfo(b.dpDue);expired=rem.expired;if(expired)anyJustExpired=true;
+      expiryHtml=`<div class="dp-expiry"><div><div class="dp-expiry-label">Expires</div><div class="dp-expiry-date">${esc(parts.date)}</div><div class="dp-expiry-time">${esc(parts.time)}</div></div><div class="dp-remaining-block"><div class="dp-expiry-label">${expired?'':'Time Remaining'}</div><div class="dp-remaining-val${rem.urgent?' urgent':''}">${esc(rem.text)}</div></div></div>`;
+    }
+    const badge=expired?`<div class="pending-badge expired">🔴 Expired</div>`:(isDp?`<div class="pending-badge dp">🟠 Awaiting DP</div>`:`<div class="pending-badge pending">🟡 Pending Review</div>`);
+    const actions=expired
+      ? `<div class="pending-expired-note">Freeing up these dates automatically…</div><button class="msg-link-btn" onclick="openMsgModalFor('expired','${b.unit}','${b.checkin}')">💬 Copy "Expired" message</button>`
+      : `<div class="pending-actions">${isDp
+          ? `<button class="btn-confirm-dp" onclick="openPayModal('${b.unit}','${b.checkin}',null,${b.dpAmount||0})">✅ Mark DP Paid</button>`
+          : `<button class="btn-dp" onclick="openDPModal('${b.unit}','${b.checkin}')">📲 Send DP Request</button>`}
+        <button class="btn-reject" onclick="rejectPending('${b.unit}','${b.checkin}')">❌ Reject</button></div>
+        ${isDp
+          ? `<button class="msg-link-btn" onclick="openMsgModalFor('dp','${b.unit}','${b.checkin}',{dpAmount:${b.dpAmount},hours:${hoursUntil(b.dpDue)}})">💬 Resend DP message</button>`
+          : `<button class="msg-link-btn" onclick="openMsgModalFor('received','${b.unit}','${b.checkin}')">💬 Copy "Booking Received" message</button>`}`;
+    return `<div class="pending-card ${isDp?'dp':''}${expired?' expired':''}">
+      <div class="pending-top"><div><div class="pending-guest">${esc(b.guest)}</div>
+      <div class="pending-meta">${UNIT_NAMES[b.unit]||b.unit} · ${b.checkin} → ${b.checkout} · ${b.nights}n · ${b.pax}pax${b.contact?' · '+esc(b.contact):''}</div></div>${badge}</div>
+      <div class="pending-amount">Total ${toM(b.total)}${isDp?` · DP ${toM(b.dpAmount)}`:''}</div>
+      ${expiryHtml}${actions}</div>`;
+  }).join('');
+  if(anyJustExpired&&!_expirySyncQueued){_expirySyncQueued=true;setTimeout(()=>{_expirySyncQueued=false;fetchAll();},4000);}
+}
+
+let _dpCtx=null,_dpHours=12;
+function openDPModal(unit,checkin){
+  const b=findBookingByCheckin(unit,checkin);if(!b)return;
+  _dpCtx=b;_dpHours=12;
+  document.getElementById('dp-due-12').className='dp-due-opt sel';
+  document.getElementById('dp-due-24').className='dp-due-opt';
+  const dp=Math.round((parseFloat(b.total)||0)*0.5);
+  document.getElementById('dp-summary').innerHTML=`<b>${esc(b.guest)}</b> · ${UNIT_NAMES[b.unit]||b.unit}<br>${b.checkin} → ${b.checkout} · ${b.nights} night(s)<br><br>Total: <b>${toM(b.total)}</b><br>Down payment (50%): <b>${toM(dp)}</b>`;
+  document.getElementById('dp-step1').style.display='';
+  document.getElementById('dp-step2').style.display='none';
+  document.getElementById('modal-dp').classList.remove('hidden');
+}
+function dpSelectDue(h){_dpHours=h;document.getElementById('dp-due-12').className='dp-due-opt'+(h===12?' sel':'');document.getElementById('dp-due-24').className='dp-due-opt'+(h===24?' sel':'');}
+
+const MSG_TITLES={received:'Booking Received',dp:'Down Payment Request',confirmed:'Confirmation Message',expired:'Expired Notice'};
+function buildMsg(type,b,extra){
+  extra=extra||{};const guest=(b&&b.guest)||'Guest';
+  if(type==='received')return `Thank you for choosing Liwliwa Beach House!\nWe have received your booking request and will review your requested dates shortly.`;
+  if(type==='dp'){
+    const amt=Math.round(extra.dpAmount!==undefined?extra.dpAmount:(b&&b.dpAmount)||0).toLocaleString();
+    const hours=extra.hours||24;
+    return `Hi ${guest}!\nYour requested dates are available.\nTo secure your reservation, please send a 50% down payment of ₱${amt} within ${hours} hours.\n\nGCash Name: ${BANK.name}\nGCash Number: ${BANK.number}\n\nKindly send your payment screenshot or reference number after payment.`;
+  }
+  if(type==='confirmed')return `🎉 Your reservation is confirmed!\nWe have received your payment.\nWe look forward to welcoming you to Liwliwa Beach House.`;
+  if(type==='expired')return `Your reservation request has expired because payment was not received within the allotted period.\nThe requested dates have now been released and are available for booking again.`;
+  return '';
+}
+function openMsgModal(type,b,extra){document.getElementById('msg-title').textContent=MSG_TITLES[type]||'Message Ready';document.getElementById('msg-body').textContent=buildMsg(type,b,extra);document.getElementById('modal-msg').classList.remove('hidden');}
+function openMsgModalFor(type,unit,checkin,extra){const b=findBookingByCheckin(unit,checkin);if(!b)return;openMsgModal(type,b,extra);}
+
+// ══════════════════════════════════════════
+// ROBUST CLIPBOARD COPY
+// The modern Clipboard API (navigator.clipboard.writeText) silently
+// rejects or is unavailable in some contexts: non-HTTPS pages, older
+// or embedded in-app browsers (e.g. some chat-app webviews), or when
+// the page has lost focus. Previously this showed a dead-end "Could
+// not copy" error with no way to actually get the text. This helper
+// tries three methods in order so the owner is never stuck:
+//   1. Clipboard API (best — works on modern HTTPS browsers)
+//   2. Legacy hidden-textarea + execCommand('copy') (older/embedded)
+//   3. Manual fallback — select the text on screen so it can be
+//      copied by hand (long-press → Copy)
+// ══════════════════════════════════════════
+function copyText(text,successMsg,selectElId){
+  successMsg=successMsg||'📋 Copied!';
+  const fallback=()=>copyTextFallback(text,successMsg,selectElId);
+  if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(()=>showToast(successMsg)).catch(fallback);
+  }else{
+    fallback();
+  }
+}
+function copyTextFallback(text,successMsg,selectElId){
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=text;
+    ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.left='-9999px';ta.style.top='0';
+    document.body.appendChild(ta);
+    ta.focus();ta.select();ta.setSelectionRange(0,text.length);
+    const ok=document.execCommand('copy');
+    document.body.removeChild(ta);
+    // Tagged as "(fallback method)" so if copying ever misbehaves again,
+    // you'll immediately know the modern Clipboard API wasn't available
+    // on that device/browser, rather than guessing blind.
+    if(ok)showToast(successMsg+' (fallback method)');
+    else copyTextManual(selectElId);
+  }catch(e){
+    copyTextManual(selectElId);
+  }
+}
+function copyTextManual(selectElId){
+  const box=selectElId?document.getElementById(selectElId):null;
+  if(box){
+    const range=document.createRange();range.selectNodeContents(box);
+    const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+    showToast('⚠️ Auto-copy blocked — text is selected, tap Copy');
+  }else{
+    showToast('⚠️ Could not auto-copy — please select the text manually');
+  }
+}
+function copyGenMessage(){copyText(document.getElementById('msg-body').textContent,'📋 Message copied!','msg-body');}
+
+async function confirmSendDP(){
+  if(!_dpCtx)return;const pin=await requireOwnerPin();if(pin===null)return;
+  showToast('📲 Sending…');
+  try{
+    const res=await gsReview(_dpCtx.unit,_dpCtx.checkin,'dp',{duehours:_dpHours,dppercent:50},pin);
+    if(!res||res.status!=='updated'){showToast('❌ Could not send request');return;}
+    const msg=buildMsg('dp',_dpCtx,{dpAmount:res.dpAmount,hours:_dpHours});
+    document.getElementById('dp-message').textContent=msg;
+    document.getElementById('dp-step1').style.display='none';
+    document.getElementById('dp-step2').style.display='';
+  }catch(e){}
+}
+function copyDPMessage(){copyText(document.getElementById('dp-message').textContent,'📋 Message copied!','dp-message');}
+
+async function rejectPending(unit,checkin){
+  const b=findBookingByCheckin(unit,checkin);
+  const guest=b?b.guest:'this guest';
+  const wasConfirmed=b&&b.stage==='confirmed';
+  const verb=wasConfirmed?'Cancel':'Reject';
+  if(!(await showConfirm(`${verb} ${guest}'s booking? The dates will be freed up for other guests. The record is kept for your history.`,verb)))return;
+  const pin=await requireOwnerPin();if(pin===null)return;
+  showToast(wasConfirmed?'❌ Cancelling…':'❌ Rejecting…');
+  try{
+    const res=await gsReview(unit,checkin,'reject',null,pin);
+    if(res&&res.status==='rejected'){
+      showToast(wasConfirmed?'❌ Booking cancelled':'❌ Booking rejected');
+      await fetchAll();
+      const detailOpen=!document.getElementById('modal-detail').classList.contains('hidden');
+      if(detailOpen&&_rSelKey)resvDetail(_rSelKey);
+    }else showToast('❌ Could not complete');
+  }catch(e){}
+}
+
+async function confirmBookingNow(unit,checkin){
+  const pin=await requireOwnerPin();if(pin===null)return;
+  showToast('✅ Confirming…');
+  try{
+    const res=await gsReview(unit,checkin,'confirm',null,pin);
+    if(res&&res.status==='updated'){showToast('✅ Booking confirmed');await fetchAll();if(_rSelKey)resvDetail(_rSelKey);}
+    else showToast('❌ '+(res&&res.message?res.message:'Could not confirm'));
+  }catch(e){}
+}
+
+async function checkInNow(unit,checkin){
+  const b=findBookingByCheckin(unit,checkin);
+  // Soft guard: checking in earlier than the scheduled date is allowed
+  // (early arrivals are normal in real operations) but flagged clearly
+  // so an accidental tap on the wrong row doesn't slip through silently.
+  const isEarly=checkin&&checkin>TK;
+  const confirmMsg=isEarly
+    ? `⚠️ This booking's check-in date is ${checkin}, which hasn't arrived yet.\n\nCheck in ${b?b.guest:'this guest'} early anyway?`
+    : `Check in ${b?b.guest:'this guest'} now?`;
+  if(!(await showConfirm(confirmMsg,'Check In')))return;
+  const pin=await requireOwnerPin();if(pin===null)return;
+  showToast('🔑 Checking in…');
+  try{
+    const res=await gsCheckin(unit,checkin,pin);
+    if(res&&res.status==='updated'){showToast('✅ Guest checked in');await fetchAll();if(_rSelKey)resvDetail(_rSelKey);}
+    else showToast('❌ '+(res&&res.message?res.message:'Could not check in'));
+  }catch(e){}
+}
+
+async function checkOutNow(unit,checkin){
+  const b=findBookingByCheckin(unit,checkin);
+  if(!(await showConfirm(`Mark ${b?b.guest:'this guest'} as checked out now?`,'Check Out')))return;
+  const pin=await requireOwnerPin();if(pin===null)return;
+  showToast('🛫 Checking out…');
+  try{
+    const res=await gsCheckout(unit,checkin,pin);
+    if(res&&res.status==='updated'){showToast('✅ Checked out');await fetchAll();if(_rSelKey)resvDetail(_rSelKey);}
+    else showToast('❌ '+(res&&res.message?res.message:'Could not check out'));
+  }catch(e){}
+}
+
+let _payCtx=null,_payMethod='gcash';
+function openPayModal(unit,checkin,fallback,prefillAmount){
+  let b=findBookingByCheckin(unit,checkin);
+  if(!b&&fallback)b={unit,checkin,guest:fallback.guest,total:fallback.balance,_balanceOnly:true};
+  if(!b){showToast('⚠️ Booking not found — try refreshing');return;}
+  _payCtx=b;_payMethod='gcash';
+  document.getElementById('pay-summary').innerHTML=b._balanceOnly
+    ?`<b>${esc(b.guest)}</b> · ${UNIT_NAMES[b.unit]||b.unit}<br>Balance <b>${toM(b.total)}</b>`
+    :`<b>${esc(b.guest)}</b> · ${UNIT_NAMES[b.unit]||b.unit}<br>Total ${toM(b.total)} · Balance <b>${toM(payBalance(b))}</b>${prefillAmount?`<br>Expected DP <b>${toM(prefillAmount)}</b>`:''}`;
+  ['gcash','cash','bank_transfer','other'].forEach(m=>{const el=document.getElementById('pmeth-'+m);if(el)el.className='method-opt'+(m===_payMethod?' sel':'');});
+  // Pre-fill with the expected down-payment amount when known (e.g. from
+  // the "Mark DP Paid" button), but the owner can still edit it in case
+  // the guest sent a different amount.
+  document.getElementById('pay-amount').value=prefillAmount?prefillAmount:'';
+  document.getElementById('pay-reference').value='';
+  document.getElementById('pay-date').value=fmtK(new Date());
+  document.getElementById('modal-pay').classList.remove('hidden');
+}
+function paySelMethod(m){_payMethod=m;['gcash','cash','bank_transfer','other'].forEach(k=>{const el=document.getElementById('pmeth-'+k);if(el)el.className='method-opt'+(k===m?' sel':'');});}
+async function confirmAddPayment(){
+  if(!_payCtx)return;
+  const amount=parseFloat(document.getElementById('pay-amount').value);
+  if(!amount||amount<=0){showToast('❌ Enter a valid amount');return;}
+  const reference=document.getElementById('pay-reference').value.trim();
+  const paydate=document.getElementById('pay-date').value||fmtK(new Date());
+  const pin=await requireOwnerPin();if(pin===null)return;
+  showToast('💾 Saving…');
+  try{
+    const res=await gsPayment(_payCtx.unit,_payCtx.checkin,_payMethod,reference,amount,paydate,pin);
+    if(res&&res.status==='updated'){
+      showToast('✅ Payment recorded');closeModal('pay');await fetchAll();
+      const detailOpen=!document.getElementById('modal-detail').classList.contains('hidden');
+      if(detailOpen&&_rSelKey)resvDetail(_rSelKey);
+    }else showToast('❌ Could not save payment');
+  }catch(e){}
+}
+async function deletePayEntry(unit,checkin,index){
+  if(!(await showConfirm('Remove this payment record? This cannot be undone.','Remove')))return;
+  const pin=await requireOwnerPin();if(pin===null)return;
+  showToast('🗑️ Removing…');
+  try{
+    const res=await gsDeletePayment(unit,checkin,index,pin);
+    if(res&&res.status==='updated'){showToast('✅ Payment removed');await fetchAll();if(_rSelKey)resvDetail(_rSelKey);}
+    else showToast('❌ Only the owner can remove payment records');
+  }catch(e){}
+}
+
+// ══════════════════════════════════════════
+// RESERVATIONS — merged calendar + list + search
+// ══════════════════════════════════════════
+let _rUnit='a',_rView='calendar',_rFilter='all',_rSearch='';
+let _rYear=TODAY.getFullYear(),_rMo=TODAY.getMonth();
+let _sSaving=false,_rSelKey=null;
+let _sEditKey=null,_sEditPay='unpaid',_sEditSt='reserved';
+let _sFormPay='unpaid',_sFormSt='reserved';
+let _addUnit='a';
+
+function resvRender(){
+  set('r-month',MONTHS[_rMo]+' '+_rYear);
+  renderLegend();
+  if(_rSearch.trim()){resvList();document.getElementById('r-view-cal').style.display='none';document.getElementById('r-view-list').style.display='';}
+  else if(_rView==='calendar'){document.getElementById('r-view-cal').style.display='';document.getElementById('r-view-list').style.display='none';resvCal();}
+  else{document.getElementById('r-view-cal').style.display='none';document.getElementById('r-view-list').style.display='';resvList();}
+}
+function renderLegend(){
+  const el=document.getElementById('r-legend');
+  const order=['available','pending','dp_requested','confirmed','checked_in','checked_out','cancelled','expired'];
+  el.innerHTML=order.map(k=>{const c=STAGE_CFG[k];return`<div class="legend-item">${c.emoji} ${c.label}</div>`;}).join('');
+}
+function resvSwitchUnit(u){_rUnit=u;document.getElementById('r-tab-a').className='unit-tab'+(u==='a'?' active-a':'');document.getElementById('r-tab-b').className='unit-tab'+(u==='b'?' active-b':'');resvRender();}
+function resvSwitchView(v){_rView=v;document.getElementById('r-btn-cal').className='view-toggle'+(v==='calendar'?' active':'');document.getElementById('r-btn-list').className='view-toggle'+(v==='list'?' active':'');resvRender();}
+function resvSetFilter(f){_rFilter=f;['all','reserved','occupied','checkedin','unpaid','partial'].forEach(k=>{const el=document.getElementById('rf-'+k);if(el)el.className='chip'+(k===f?' sel':'');});resvRender();}
+function resvSearchInput(v){_rSearch=v;resvRender();}
+function resvPrev(){if(_rMo===0){_rMo=11;_rYear--;}else _rMo--;resvRender();}
+function resvNext(){if(_rMo===11){_rMo=0;_rYear++;}else _rMo++;resvRender();}
+
+function resvFindCO(key,unit){const bk=BK[unit]||{};for(const k in bk){if(bk[k].checkout===key)return bk[k];}return null;}
+function resvIsPend(key){return offQ.some(op=>(op.date===key||(op.rows||[]).some(r=>r.date===key))&&op.unit===_rUnit);}
+
+function resvCal(){
+  const dm=new Date(_rYear,_rMo+1,0).getDate(),fd=new Date(_rYear,_rMo,1).getDay();
+  const bk=BK[_rUnit]||{};let html='';
+  for(let i=0;i<fd;i++)html+='<div></div>';
+  for(let d=1;d<=dm;d++){
+    const key=fmtK(new Date(_rYear,_rMo,d));
+    const b=bk[key],st=b?calStage(b):'available',cfg=b?STAGE_CFG[st]:null;
+    const isToday=TODAY.getDate()===d&&TODAY.getMonth()===_rMo&&TODAY.getFullYear()===_rYear;
+    const isPast=key<TK,pend=resvIsPend(key),leaving=resvFindCO(key,_rUnit),isTurn=leaving&&b;
+    let bg,bc,bw,inner;
+    if(isTurn){const leaveCfg=STAGE_CFG[calStage(leaving)];bg=`linear-gradient(to right,${leaveCfg.bg} 50%,${cfg.bg} 50%)`;bc='#a8703f';bw=2;inner=`<div class="day-num">${d}</div><div class="day-status" style="color:#a8703f;font-size:7px;">⇄TURN</div><div class="day-guest">${esc(b.guest.split(' ')[0])}</div>`;}
+    else{bg=isPast&&!b?'#f5f8f9':cfg?cfg.bg:'#fff';bc=pend?'#b3781f':isToday?'#12718f':cfg?cfg.color:'#e3e9eb';bw=isToday||pend?2:1.5;inner=`<div class="day-num" style="color:${isToday?'#12718f':cfg?cfg.color:'#54666f'};font-weight:${isToday?800:600};">${d}</div>${cfg?`<div class="day-status" style="color:${cfg.color};">${cfg.emoji}</div>`:''}${b?`<div class="day-guest">${esc(b.guest.split(' ')[0])}</div>`:''}${b&&b.payment&&st!=='cancelled'?`<div class="day-pay" style="color:${b.payment==='paid'?'#2f9e5b':b.payment==='partial'?'#b3781f':'#c1504b'};">${b.payment==='paid'?'✅':b.payment==='partial'?'⚠️':'❌'}</div>`:''}`;}
+    const clickable=!(isPast&&!b&&!isTurn);
+    html+=`<button class="day-cell" style="background:${bg};border-color:${bc};border-width:${bw}px;${isPast&&!b&&!isTurn?'opacity:0.45;':''}" ${clickable?`onclick="resvDetail('${key}')"`:''}>${inner}</button>`;
+  }
+  document.getElementById('r-cal').innerHTML=html;
+}
+
+function resvList(){
+  const bk=BK[_rUnit]||{};let items=[];const seen=new Set();
+  const q=_rSearch.trim().toLowerCase();
+  Object.keys(bk).sort().forEach(key=>{
+    const b=bk[key];if(!b)return;
+    if(_rFilter==='unpaid'&&b.payment!=='unpaid')return;
+    if(_rFilter==='partial'&&b.payment!=='partial')return;
+    if(_rFilter==='reserved'&&b.status!=='reserved')return;
+    if(_rFilter==='occupied'&&b.status!=='occupied')return;
+    if(_rFilter==='checkedin'&&detailStage(b)!=='checked_in')return;
+    if(q&&!b.guest.toLowerCase().includes(q))return;
+    const gk=b.guest+'|'+b.checkin;if(seen.has(gk))return;seen.add(gk);
+    items.push({key,b});
+  });
+  const el=document.getElementById('r-view-list');
+  if(!items.length){el.innerHTML='<div class="empty">🌊 No bookings found</div>';return;}
+  el.innerHTML=items.map(({key,b})=>{const cfg=STAGE_CFG[detailStage(b)],pcfg=b.payment?P_CFG[b.payment]:null;return`<button class="list-card" onclick="resvDetail('${key}')"><div class="list-stripe" style="background:${cfg.color};"></div><div class="list-body"><div class="list-top"><div class="list-guest">${esc(b.guest)}</div><div class="list-badge" style="background:${cfg.bg};color:${cfg.color};">${cfg.emoji} ${cfg.label}</div></div><div class="list-meta">📅 ${esc(b.checkin)} → ${esc(b.checkout)} · ${b.nights}n · 👥${b.pax}</div><div class="list-meta">💰 ${toM(b.total)} · ${toM(b.rate)}/night</div>${pcfg?`<div class="list-pay" style="background:${pcfg.bg};color:${pcfg.color};">${pcfg.emoji} ${pcfg.label}</div>`:''}${b.note?`<div class="list-meta">💬 ${esc(b.note)}</div>`:''}</div></button>`;}).join('');
+}
+
+function fmtDateRange(ci,co){
+  try{const d1=new Date(ci+'T00:00:00'),d2=new Date(co+'T00:00:00');
+    const m1=MONTHS[d1.getMonth()],m2=MONTHS[d2.getMonth()];
+    if(d1.getFullYear()!==d2.getFullYear())return`${m1} ${d1.getDate()}, ${d1.getFullYear()} – ${m2} ${d2.getDate()}, ${d2.getFullYear()}`;
+    if(m1!==m2)return`${m1} ${d1.getDate()} – ${m2} ${d2.getDate()}`;
+    return`${m1} ${d1.getDate()}–${d2.getDate()}`;
+  }catch(e){return`${ci} → ${co}`;}
+}
+function dpDueDayTime(iso){
+  try{const d=new Date(iso);const dKey=fmtK(d);
+    const day=dKey===TK?'Today':dKey===fmtK(addD(TODAY,1))?'Tomorrow':d.toLocaleDateString('en-PH',{month:'long',day:'numeric'});
+    const time=d.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit',hour12:true});
+    return{day,time};
+  }catch(e){return{day:'—',time:''};}
+}
+function remindTypeFor(b,st){
+  if(st==='pending')return{type:'received'};
+  if(st==='dp_requested')return{type:'dp',extra:{dpAmount:b.dpAmount,hours:hoursUntil(b.dpDue)}};
+  if(st==='expired')return{type:'expired'};
+  if(st==='confirmed'||st==='checked_out')return{type:'confirmed'};
+  return null;
+}
+function buildReceipt(b){
+  const received=payReceived(b),balance=payBalance(b),log=b.paymentLog||[];
+  const histLines=log.length
+    ?log.map(p=>`- ${PAY_METHOD_LABEL[p.method]||p.method}${p.reference?' (Ref: '+p.reference+')':''} — ₱${Math.round(p.amount).toLocaleString()} — ${fmtPayDate(p.date)}`).join('\n')
+    :'No payments recorded yet';
+  const stCfg=STAGE_CFG[detailStage(b)];
+  return`LIWLIWA BEACH HOUSE — RECEIPT\nGuest: ${b.guest}\nUnit: ${UNIT_NAMES[b.unit]||b.unit}\nDates: ${fmtDateRange(b.checkin,b.checkout)} (${b.nights} night${b.nights>1?'s':''})\nGuests: ${b.pax}\n\nTotal: ₱${Math.round(b.total).toLocaleString()}\nPaid: ₱${Math.round(received).toLocaleString()}\nBalance: ₱${Math.round(balance).toLocaleString()}\n\nPayment History:\n${histLines}\n\nStatus: ${stCfg.label}`;
+}
+function copyReceiptFor(unit,checkin){
+  const b=findBookingByCheckin(unit,checkin);if(!b)return;
+  document.getElementById('msg-title').textContent='Receipt';
+  document.getElementById('msg-body').textContent=buildReceipt(b);
+  document.getElementById('modal-msg').classList.remove('hidden');
+}
+
+function renderPayTrack(b){
+  const received=payReceived(b),balance=payBalance(b),log=b.paymentLog||[];
+  const histHtml=log.length
+    ? log.map((p,i)=>`<div class="pay-hist-item"><div><div class="pay-hist-method">${esc(PAY_METHOD_LABEL[p.method]||p.method)}</div>${p.reference?`<div class="pay-hist-ref">Ref: ${esc(p.reference)}</div>`:''}</div><div class="pay-hist-right"><div class="pay-hist-amt">${toM(p.amount)}</div><div class="pay-hist-date">${fmtPayDate(p.date)}</div><button class="pay-hist-del" onclick="deletePayEntry('${b.unit}','${b.checkin}',${i})">Remove</button></div></div>`).join('')
+    : `<div class="pay-hist-empty">No payments recorded yet</div>`;
+  return `<div class="pay-track"><div class="pay-track-grid"><div class="pay-track-item"><div class="ptl">Total</div><div class="ptv">${toM(b.total)}</div></div><div class="pay-track-item"><div class="ptl">Paid</div><div class="ptv received">${toM(received)}</div></div><div class="pay-track-item"><div class="ptl">Balance</div><div class="ptv balance">${toM(balance)}</div></div></div><div class="pay-hist-title">Payment History</div>${histHtml}</div>`;
+}
+
+function bookingDetailBody(b,key){
+  const st=detailStage(b),cfg=STAGE_CFG[st];
+  const isReviewable=st==='pending'||st==='dp_requested'||st==='expired';
+  // POLICY: a guest-submitted booking can't be manually confirmed with
+  // zero money down (enforced server-side too, not just here) — it has
+  // to go through Send DP Request → payment → Record Payment instead.
+  // Staff/owner-entered walk-ins are exempt since they start 'confirmed'
+  // immediately and never reach this button at all.
+  const isGuestUnpaid=(b.source||'guest')==='guest'&&payReceived(b)<=0;
+  const canConfirm=isReviewable&&!isGuestUnpaid;
+  const blockedConfirm=isReviewable&&isGuestUnpaid;
+  const canCancel=st!=='cancelled'&&st!=='checked_out';
+  const remind=remindTypeFor(b,st);
+  let expiryHtml='';
+  if((st==='dp_requested'||st==='expired')&&b.dpDue){
+    const dp=dpDueDayTime(b.dpDue),rem=remainingInfo(b.dpDue);
+    expiryHtml=`<div class="dp-expiry"><div><div class="dp-expiry-label">DP Due</div><div class="dp-expiry-date">${esc(dp.day)}</div><div class="dp-expiry-time">${esc(dp.time)}</div></div><div class="dp-remaining-block"><div class="dp-expiry-label">${rem.expired?'':'Remaining'}</div><div class="dp-remaining-val${rem.urgent?' urgent':''}">${esc(rem.text)}</div></div></div>`;
+  }
+  const canEditDates=st!=='cancelled'&&st!=='checked_out';
+  // Check-out now REQUIRES the booking to already be checked in — the
+  // two steps can no longer happen out of order. It also can't happen
+  // with money still owed (enforced server-side too, not just here).
+  const canCheckin=st==='confirmed';
+  const balance=payBalance(b);
+  const readyForCheckout=st==='checked_in';
+  const canCheckout=readyForCheckout&&balance<=0;
+  const blockedCheckout=readyForCheckout&&balance>0;
+  const actionBtns=[
+    remind?`<button class="bcard-action-btn primary" onclick="openMsgModalFor('${remind.type}','${b.unit}','${b.checkin}'${remind.extra?`,${attrSafeJSON(remind.extra)}`:''})">📲 Send Reminder</button>`:'',
+    `<button class="bcard-action-btn" onclick="openPayModal('${b.unit}','${b.checkin}')">💰 Record Payment</button>`,
+    canConfirm?`<button class="bcard-action-btn confirm" onclick="confirmBookingNow('${b.unit}','${b.checkin}')">✅ Confirm Booking</button>`:'',
+    blockedConfirm?`<button class="bcard-action-btn confirm-blocked" disabled title="Record a down payment before confirming a guest booking">✅ Confirm Booking — DP required</button>`:'',
+    canCheckin?`<button class="bcard-action-btn confirm" onclick="checkInNow('${b.unit}','${b.checkin}')">🔑 Check In Guest</button>`:'',
+    canCheckout?`<button class="bcard-action-btn confirm" onclick="checkOutNow('${b.unit}','${b.checkin}')">🛫 Check Out Now</button>`:'',
+    blockedCheckout?`<button class="bcard-action-btn checkout-blocked" disabled title="Settle the balance before checking out">🛫 Check Out — ${toM(balance)} due</button>`:'',
+    canCancel?`<button class="bcard-action-btn cancel" onclick="rejectPending('${b.unit}','${b.checkin}')">❌ Cancel</button>`:'',
+    `<button class="bcard-action-btn" onclick="copyReceiptFor('${b.unit}','${b.checkin}')">🧾 Copy Receipt</button>`
+  ].filter(Boolean).join('');
+  return `<div class="bcard-header"><div class="bcard-guest">${esc(b.guest)}</div><div class="bcard-dates">${esc(fmtDateRange(b.checkin,b.checkout))}</div><div class="bcard-meta-row"><span class="bcard-unit-chip">${UNIT_NAMES[b.unit]||b.unit}</span><span class="bcard-pax">👥 ${b.pax} Guests</span><span class="bcard-stage-chip" style="background:${cfg.bg};color:${cfg.color};">${cfg.emoji} ${cfg.label}</span></div></div>
+  ${b.contact?`<div class="detail-row"><span class="detail-icon">📞</span><div><div class="detail-label">Contact</div><div class="detail-val">${esc(b.contact)}</div></div></div>`:''}
+  ${b.note?`<div class="detail-row"><span class="detail-icon">💬</span><div><div class="detail-label">Note</div><div class="detail-val">${esc(b.note)}</div></div></div>`:''}
+  ${expiryHtml}${renderPayTrack(b)}<div class="bcard-actions">${actionBtns}</div>
+  ${canEditDates?`<button class="btn-edit" onclick="openEditDatesModal('${b.unit}','${b.checkin}')">📅 Change Dates</button>`:''}
+  <button class="btn-edit" onclick="staffEdit('${key}')">✏️ Edit Payment / Status</button>
+  <button class="btn-danger" onclick="staffDel('${key}')">🗑️ Remove Booking</button>`;
+}
+
+function resvDetail(key){
+  _rSelKey=key;const b=(BK[_rUnit]||{})[key];const leaving=resvFindCO(key,_rUnit);
+  const tag=document.getElementById('sd-unit-tag');tag.className=`unit-tag u${_rUnit}`;tag.textContent=UNIT_NAMES[_rUnit];
+  set('sd-date',new Date(key+'T00:00:00').toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric',year:'numeric'}));
+  let html='';
+  if(leaving&&b){
+    const cO=STAGE_CFG[calStage(leaving)];
+    html=`<div style="border-radius:12px;padding:8px 16px;font-weight:700;font-size:15px;margin-bottom:16px;text-align:center;background:#faf1e2;color:#7a4a1a;border:1.5px solid #b3781f;">⇄ Turnover Day</div>
+    <div style="background:var(--ground);border-radius:12px;padding:12px;margin-bottom:16px;border-left:4px solid ${cO.color};"><div style="font-size:11px;font-weight:700;color:${cO.color};margin-bottom:3px;">⬅ CHECKING OUT</div><div style="font-weight:700;">${esc(leaving.guest)}</div></div>
+    <div style="font-size:11px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">➡ Checking In — Full Details</div>
+    ${bookingDetailBody(b,key)}`;
+  }else if(b){
+    html=bookingDetailBody(b,key);
+  }else if(leaving){
+    const cO=STAGE_CFG[calStage(leaving)];
+    html=`<div style="border-radius:12px;padding:8px 16px;font-weight:700;font-size:15px;margin-bottom:16px;text-align:center;background:${cO.bg};color:${cO.color};border:1.5px solid ${cO.color};">⬅ Checkout Day</div><div style="background:var(--ground);border-radius:12px;padding:12px;margin-bottom:14px;"><div style="font-weight:700;">${esc(leaving.guest)}</div></div><button class="btn-primary" onclick="closeModal('detail');openNewBookingModal();">＋ Add New Booking</button>`;
+  }else{
+    html=key<TK?`<div style="text-align:center;font-size:14px;color:var(--ink-soft);padding:20px 0;">This date has passed.</div>`:`<div style="text-align:center;font-size:34px;margin-bottom:8px;">🌊</div><div style="text-align:center;color:var(--ink-soft);font-size:14px;margin-bottom:20px;">Available for ${UNIT_NAMES[_rUnit]}</div><button class="btn-primary" onclick="closeModal('detail');openNewBookingModal();">＋ Add Booking</button>`;
+  }
+  html+='<button class="btn-secondary" onclick="closeModal(\'detail\')">Close</button>';
+  setH('sd-body',html);document.getElementById('modal-detail').classList.remove('hidden');
+}
+
+async function staffDel(key){
+  const bk=BK[_rUnit]||{},b=bk[key];if(!b)return;
+  if(!(await showConfirm(`Remove booking for ${b.guest}?\nCheck-in: ${b.checkin} | Nights: ${b.nights}\nThis cannot be undone.`,'Remove')))return;
+  const pin=await requirePin();if(pin===null)return;
+  const start=new Date(key+'T00:00:00'),toDel=[];
+  for(let i=0;i<(b.nights||1);i++){const d=new Date(start);d.setDate(d.getDate()+i);const k=fmtK(d);if(bk[k]&&bk[k].guest===b.guest)toDel.push(k);}
+  closeModal('detail');toDel.forEach(k=>delete BK[_rUnit][k]);saveLocal();renderAll();showToast('🗑️ Removed');
+  if(navigator.onLine){try{for(const k of toDel)await gsDelete(k,_rUnit,pin);}catch(e){if(e.message!=='unauthorized'){toDel.forEach(k=>offQ.push({type:'delete',date:k,unit:_rUnit}));saveQ();updPending();}}}
+  else{toDel.forEach(k=>offQ.push({type:'delete',date:k,unit:_rUnit}));saveQ();updPending();}
+}
+
+// ══════════════════════════════════════════
+// CHANGE DATES — extend / shorten / move an existing booking
+// ══════════════════════════════════════════
+let _edCtx=null;
+function openEditDatesModal(unit,checkin){
+  const b=findBookingByCheckin(unit,checkin);if(!b)return;
+  _edCtx=b;
+  const tag=document.getElementById('ed-unit-tag');tag.className=`unit-tag u${unit}`;tag.textContent=UNIT_NAMES[unit];
+  setH('ed-info',`👤 <b>${esc(b.guest)}</b> · Currently ${esc(b.checkin)} → ${esc(b.checkout)} · ${b.nights}n`);
+  document.getElementById('ed-ci').value=b.checkin;
+  document.getElementById('ed-co').value=b.checkout;
+  document.getElementById('ed-nights').value=b.nights;
+  document.getElementById('ed-pbox').style.display='none';
+  closeModal('detail');document.getElementById('modal-editdates').classList.remove('hidden');
+}
+function editDatesChange(){
+  const ci=document.getElementById('ed-ci').value,co=document.getElementById('ed-co').value;
+  if(ci&&co){
+    const diff=Math.round((new Date(co+'T00:00:00')-new Date(ci+'T00:00:00'))/86400000);
+    if(diff>=1)document.getElementById('ed-nights').value=diff;
+    else{showToast('⚠️ Check-out must be after check-in');document.getElementById('ed-pbox').style.display='none';return;}
+  }
+  const box=document.getElementById('ed-pbox'),bd=calcBD(ci,co);
+  if(!bd){box.style.display='none';return;}
+  setH('ed-plines',bd.lines.map(l=>`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink);padding:2px 0;"><span>${l.label} × ${l.nights}n @ ₱${l.rate.toLocaleString()}</span><span>₱${l.subtotal.toLocaleString()}</span></div>`).join(''));
+  setH('ed-ptotal',`<span>Total (${bd.nights}n)</span><span>₱${bd.total.toLocaleString()}</span>`);
+  box.style.display='block';
+}
+async function confirmEditDates(){
+  if(!_edCtx)return;
+  const newCheckin=document.getElementById('ed-ci').value,newCheckout=document.getElementById('ed-co').value;
+  if(!newCheckin||!newCheckout){showToast('⚠️ Select both dates');return;}
+  const nights=Math.round((new Date(newCheckout+'T00:00:00')-new Date(newCheckin+'T00:00:00'))/86400000);
+  if(nights<1){showToast('⚠️ Check-out must be after check-in');return;}
+  if(nights>MAX_NIGHTS){showToast(`⚠️ Max ${MAX_NIGHTS} nights`);return;}
+  const pin=await requireOwnerPin();if(pin===null)return;
+  showToast('💾 Updating dates…');
+  try{
+    const res=await gsEditDates(_edCtx.unit,_edCtx.checkin,newCheckin,newCheckout,pin);
+    if(res&&res.status==='updated'){
+      showToast('✅ Dates updated');closeModal('editdates');await fetchAll();
+      resvDetail(newCheckin);
+    }else if(res&&res.status==='conflict'){
+      showToast('⚠️ '+(res.message||'Those dates overlap another booking'));
+    }else{
+      showToast('❌ Could not update dates');
+    }
+  }catch(e){}
+}
+
+// ══════════════════════════════════════════
+// NEW BOOKING (from FAB — unit selectable inside modal)
+// ══════════════════════════════════════════
+function openNewBookingModal(){
+  _addUnit=_rUnit||'a';
+  addSelUnit(_addUnit);
+  const base=(_rSelKey&&_rSelKey>=TK)?_rSelKey:TK;
+  document.getElementById('sf-guest').value='';document.getElementById('sf-contact').value='';
+  document.getElementById('sf-ci').value=base;document.getElementById('sf-ci').min=TK;
+  const co=new Date(base+'T00:00:00');co.setDate(co.getDate()+1);const coK=fmtK(co);
+  document.getElementById('sf-co').value=coK;document.getElementById('sf-co').min=coK;
+  document.getElementById('sf-nights').value='1';document.getElementById('sf-pax').value='1';document.getElementById('sf-note').value='';
+  staffSelPay('unpaid');staffSelSt('reserved');staffUpdPrice();
+  document.getElementById('modal-add').classList.remove('hidden');
+}
+function addSelUnit(u){_addUnit=u;document.getElementById('add-tab-a').className='unit-tab'+(u==='a'?' active-a':'');document.getElementById('add-tab-b').className='unit-tab'+(u==='b'?' active-b':'');}
+
+function staffDateChange(){
+  const ci=document.getElementById('sf-ci').value,co=document.getElementById('sf-co').value;
+  if(ci&&co){const diff=Math.round((new Date(co+'T00:00:00')-new Date(ci+'T00:00:00'))/86400000);if(diff>=1)document.getElementById('sf-nights').value=diff;else showToast('⚠️ Check-out must be after check-in');}
+  staffUpdPrice();
+}
+function staffUpdPrice(){
+  const ci=document.getElementById('sf-ci').value,co=document.getElementById('sf-co').value;
+  const box=document.getElementById('sf-pbox'),bd=calcBD(ci,co);
+  if(!bd){box.style.display='none';return;}
+  document.getElementById('sf-rate').value=Math.round(bd.total/bd.nights);
+  document.getElementById('sf-total').value=bd.total;
+  setH('sf-plines',bd.lines.map(l=>`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink);padding:2px 0;"><span>${l.label} × ${l.nights}n @ ₱${l.rate.toLocaleString()}</span><span>₱${l.subtotal.toLocaleString()}</span></div>`).join(''));
+  setH('sf-ptotal',`<span>Total (${bd.nights}n)</span><span>₱${bd.total.toLocaleString()}</span>`);
+  box.style.display='block';
+}
+function staffSelSt(s){_sFormSt=s;['reserved','occupied'].forEach(st=>{const cfg=S_CFG[st],btn=document.getElementById('sopt-'+st);if(st===s){btn.style.background=cfg.bg;btn.style.borderColor=cfg.color;btn.style.color=cfg.color;}else{btn.style.background='#fbfcfc';btn.style.borderColor='#e3e9eb';btn.style.color='#8b98a1';}});}
+function staffSelPay(s){_sFormPay=s;['paid','partial','unpaid'].forEach(p=>{const cfg=P_CFG[p],btn=document.getElementById('spay-'+p);if(p===s){btn.style.background=cfg.bg;btn.style.borderColor=cfg.color;btn.style.color=cfg.color;}else{btn.style.background='#fbfcfc';btn.style.borderColor='#e3e9eb';btn.style.color='#8b98a1';}});}
+
+async function staffSave(){
+  if(_sSaving)return;
+  const guest=document.getElementById('sf-guest').value.trim();if(!guest){showToast('Please enter guest name');return;}
+  const contact=document.getElementById('sf-contact').value.trim();
+  const ci=document.getElementById('sf-ci').value;let co=document.getElementById('sf-co').value;
+  let nights=parseInt(document.getElementById('sf-nights').value)||1;
+  const pax=parseInt(document.getElementById('sf-pax').value)||1;
+  const rate=parseFloat(document.getElementById('sf-rate').value)||0;
+  const total=parseFloat(document.getElementById('sf-total').value)||0;
+  const note=document.getElementById('sf-note').value.trim();
+  const unit=_addUnit;
+  const sk=ci;if(!sk){showToast('⚠️ Select a check-in date');return;}if(sk<TK){showToast('⚠️ Cannot book a past date');return;}
+  const sd=new Date(sk+'T00:00:00');
+  if(co){const diff=Math.round((new Date(co+'T00:00:00')-sd)/86400000);if(diff<1){showToast('⚠️ Check-out must be after check-in');return;}if(diff>MAX_NIGHTS){showToast(`⚠️ Max ${MAX_NIGHTS} nights`);return;}nights=diff;}
+  else{const o=new Date(sd);o.setDate(o.getDate()+nights);co=fmtK(o);}
+  const bk=BK[unit]||{},rows=[],conflicts=[];
+  for(let i=0;i<nights;i++){const d=new Date(sd);d.setDate(d.getDate()+i);const k=fmtK(d);if(bk[k]&&bk[k].guest&&bk[k].guest!==guest)conflicts.push(k);rows.push({date:k,unit,guest,contact,checkin:sk,checkout:co,nights,pax,rate,total,payment:_sFormPay,status:_sFormSt,note,source:'owner'});}
+  if(conflicts.length){showToast(`⚠️ ${UNIT_NAMES[unit]} already booked on ${conflicts[0]}`);return;}
+  const pin=await requireOwnerPin();if(pin===null)return;
+  _sSaving=true;set('s-save-btn','Saving…');
+  closeModal('add');rows.forEach(r=>{if(!BK[unit])BK[unit]={};BK[unit][r.date]=r;});saveLocal();renderAll();showToast('💾 Booking saved!');
+  if(navigator.onLine){try{await gsSave(rows,pin);fetchAll();}catch(e){if(e.message!=='unauthorized'){offQ.push({type:'save',rows,unit});saveQ();updPending();}}}
+  else{offQ.push({type:'save',rows,unit});saveQ();updPending();}
+  _sSaving=false;set('s-save-btn','Save Booking');
+}
+
+function staffEdit(key){
+  const b=(BK[_rUnit]||{})[key];if(!b)return;
+  _sEditKey=key;_sEditPay=b.payment||'unpaid';_sEditSt=b.status||'reserved';
+  const tag=document.getElementById('se-unit-tag');tag.className=`unit-tag u${_rUnit}`;tag.textContent=UNIT_NAMES[_rUnit];
+  setH('se-info',`👤 <b>${esc(b.guest)}</b> · ${esc(b.checkin)} → ${esc(b.checkout)} · ${toM(b.total)}`);
+  document.getElementById('se-total').value='';
+  editSelPay(_sEditPay);editSelSt(_sEditSt);
+  closeModal('detail');document.getElementById('modal-edit').classList.remove('hidden');
+}
+function editSelPay(s){_sEditPay=s;['paid','partial','unpaid'].forEach(p=>{const cfg=P_CFG[p],btn=document.getElementById('epay-'+p);if(p===s){btn.style.background=cfg.bg;btn.style.borderColor=cfg.color;btn.style.color=cfg.color;}else{btn.style.background='#fbfcfc';btn.style.borderColor='#e3e9eb';btn.style.color='#8b98a1';}});}
+function editSelSt(s){_sEditSt=s;['reserved','occupied'].forEach(st=>{const cfg=S_CFG[st],btn=document.getElementById('eopt-'+st);if(st===s){btn.style.background=cfg.bg;btn.style.borderColor=cfg.color;btn.style.color=cfg.color;}else{btn.style.background='#fbfcfc';btn.style.borderColor='#e3e9eb';btn.style.color='#8b98a1';}});}
+async function staffSaveEdit(){
+  if(!_sEditKey)return;const bk=BK[_rUnit]||{},b=bk[_sEditKey];if(!b)return;
+  const pin=await requirePin();if(pin===null)return;
+  const ov=document.getElementById('se-total').value;const newT=ov?parseFloat(ov):parseFloat(b.total)||0;
+  const start=new Date(_sEditKey+'T00:00:00'),toUpd=[];
+  for(let i=0;i<(b.nights||1);i++){const d=new Date(start);d.setDate(d.getDate()+i);const k=fmtK(d);if(bk[k]&&bk[k].guest===b.guest)toUpd.push(k);}
+  toUpd.forEach(k=>{BK[_rUnit][k]={...bk[k],payment:_sEditPay,status:_sEditSt,total:newT};});
+  saveLocal();closeModal('edit');renderAll();showToast('✅ Updated!');
+  if(navigator.onLine){try{for(const k of toUpd)await gsEdit(k,_rUnit,_sEditPay,_sEditSt,ov||'',pin);}catch(e){if(e.message!=='unauthorized'){const ur=toUpd.map(k=>BK[_rUnit][k]);offQ.push({type:'save',rows:ur,unit:_rUnit});saveQ();updPending();}}}
+  else{const ur=toUpd.map(k=>BK[_rUnit][k]);offQ.push({type:'save',rows:ur,unit:_rUnit});saveQ();updPending();}
+  _sEditKey=null;
+}
+async function resvRefresh(){
+  showToast('🔄 Syncing…');
+  if(offQ.length){const pin=await requirePin();if(pin){const failed=[];for(const op of offQ){try{if(op.type==='save')await gsSave(op.rows,pin);else await gsDelete(op.date,op.unit,pin);}catch(e){failed.push(op);if(e.message==='unauthorized')break;}}offQ=failed;saveQ();updPending();}}
+  await fetchAll();
+}
+
+// ══════════════════════════════════════════
+// GS API (backend — unchanged contract)
+// ══════════════════════════════════════════
+async function gsSave(rows,pin){for(const r of rows){const p={action:'save',date:r.date,unit:r.unit,guest:r.guest,contact:r.contact||'',checkin:r.checkin||'',checkout:r.checkout||'',nights:r.nights,pax:r.pax,rate:r.rate||0,total:r.total||0,payment:r.payment||'unpaid',status:r.status,note:r.note||'',source:'owner',pin:pin||''};const res=await fetch(SCRIPT_URL+'?'+new URLSearchParams(p).toString());const result=await res.json();if(result&&result.status==='unauthorized'){handleUnauth();throw new Error('unauthorized');}}}
+async function gsEdit(date,unit,payment,status,total,pin){const p={action:'edit',date,unit,payment,status,pin:pin||''};if(total!==undefined&&total!=='')p.total=total;const res=await fetch(SCRIPT_URL+'?'+new URLSearchParams(p).toString());const result=await res.json();if(result&&result.status==='unauthorized'){handleUnauth();throw new Error('unauthorized');}}
+async function gsReview(unit,checkin,decision,opts,pin){const p={action:'review',unit,checkin,decision,pin:pin||''};if(opts){if(opts.duehours)p.duehours=opts.duehours;if(opts.dppercent)p.dppercent=opts.dppercent;}const res=await fetch(SCRIPT_URL+'?'+new URLSearchParams(p).toString());const result=await res.json();if(result&&result.status==='unauthorized'){handleUnauth();throw new Error('unauthorized');}return result;}
+async function gsCheckin(unit,checkin,pin){const p={action:'checkin',unit,checkin,pin:pin||''};const res=await fetch(SCRIPT_URL+'?'+new URLSearchParams(p).toString());const result=await res.json();if(result&&result.status==='unauthorized'){handleUnauth();throw new Error('unauthorized');}return result;}
+async function gsCheckout(unit,checkin,pin){const p={action:'checkout',unit,checkin,pin:pin||''};const res=await fetch(SCRIPT_URL+'?'+new URLSearchParams(p).toString());const result=await res.json();if(result&&result.status==='unauthorized'){handleUnauth();throw new Error('unauthorized');}return result;}
+async function gsPayment(unit,checkin,method,reference,amount,paydate,pin){const p={action:'payment',unit,checkin,method,reference:reference||'',amount,paydate:paydate||'',pin:pin||''};const res=await fetch(SCRIPT_URL+'?'+new URLSearchParams(p).toString());const result=await res.json();if(result&&result.status==='unauthorized'){handleUnauth();throw new Error('unauthorized');}return result;}
+async function gsDeletePayment(unit,checkin,index,pin){const p={action:'deletePayment',unit,checkin,index,pin:pin||''};const res=await fetch(SCRIPT_URL+'?'+new URLSearchParams(p).toString());const result=await res.json();if(result&&result.status==='unauthorized'){handleUnauth();throw new Error('unauthorized');}return result;}
+async function gsDelete(date,unit,pin){const res=await fetch(SCRIPT_URL+'?'+new URLSearchParams({action:'delete',date,unit,pin:pin||''}).toString());const result=await res.json();if(result&&result.status==='unauthorized'){handleUnauth();throw new Error('unauthorized');}}
+async function gsEditDates(unit,checkin,newCheckin,newCheckout,pin){const p={action:'editDates',unit,checkin,newCheckin,newCheckout,pin:pin||''};const res=await fetch(SCRIPT_URL+'?'+new URLSearchParams(p).toString());const result=await res.json();if(result&&result.status==='unauthorized'){handleUnauth();throw new Error('unauthorized');}return result;}
+async function gsStatsMonthly(unit,year,month,pin){const p={action:'stats',type:'monthly',unit,year,month,pin:pin||''};const res=await fetch(SCRIPT_URL+'?'+new URLSearchParams(p).toString());const result=await res.json();if(result&&result.status==='unauthorized'){handleUnauth();throw new Error('unauthorized');}if(result&&result.status==='error')throw new Error(result.message||'stats error');return result;}
+async function gsStatsOutstanding(pin){const p={action:'stats',type:'outstanding',pin:pin||''};const res=await fetch(SCRIPT_URL+'?'+new URLSearchParams(p).toString());const result=await res.json();if(result&&result.status==='unauthorized'){handleUnauth();throw new Error('unauthorized');}return result;}
+
+// ══════════════════════════════════════════
+// PAYMENTS PAGE
+// ══════════════════════════════════════════
+function paymentsRender(){paymentsOutstanding();paymentsHistory();}
+
+function collectBookings(){
+  // one entry per unique booking (unit+guest+checkin), across both units
+  const out=[];const seen=new Set();
+  ['a','b'].forEach(u=>{Object.values(BK[u]||{}).forEach(b=>{
+    const gk=u+'|'+b.guest+'|'+b.checkin;if(seen.has(gk))return;seen.add(gk);
+    out.push(b);
+  });});
+  return out;
+}
+
+// Outstanding balances are fetched fresh from the server (action=stats,
+// type=outstanding) rather than derived from the client's cached BK
+// object. BK only ever holds a ~180-day window (see fetchAll), so a
+// balance sitting on an older or far-future booking would silently be
+// invisible here otherwise. Falls back to the local (windowed) view if
+// the network call fails, so the page still shows *something* offline.
+async function paymentsOutstanding(){
+  const el=document.getElementById('p-outstanding');
+  el.innerHTML='<div class="loading"><div class="spinner"></div></div>';
+  const pin=await requireOwnerPin();
+  try{
+    const rows=await gsStatsOutstanding(pin);
+    if(!Array.isArray(rows))throw new Error('bad response');
+    renderOutstanding(rows.map(r=>({unit:r.unit,guest:r.guest,checkin:r.checkin,checkout:r.checkout,balance:r.balance})));
+  }catch(e){
+    paymentsOutstandingLocalFallback();
+  }
+}
+function paymentsOutstandingLocalFallback(){
+  const all=collectBookings().filter(b=>{
+    const st=detailStage(b);
+    return(st==='confirmed'||st==='dp_requested'||st==='checked_in')&&payBalance(b)>0;
+  }).sort((a,b)=>a.checkin<b.checkin?-1:1).map(b=>({unit:b.unit,guest:b.guest,checkin:b.checkin,checkout:b.checkout,balance:payBalance(b)}));
+  renderOutstanding(all);
+}
+function renderOutstanding(list){
+  const el=document.getElementById('p-outstanding');
+  if(!list.length){el.innerHTML='<div class="empty">✅ No outstanding balances</div>';return;}
+  el.innerHTML=list.map(b=>`<div class="balance-card"><div class="balance-info"><div class="balance-guest">${esc(b.guest)}</div><div class="balance-meta">${UNIT_NAMES[b.unit]||b.unit} · ${esc(b.checkin)} → ${esc(b.checkout)}</div><div class="balance-amt">${toM(b.balance)} due</div></div><button class="balance-btn" onclick="openPayModal('${b.unit}','${b.checkin}',${attrSafeJSON({guest:b.guest,balance:b.balance})})">Record</button></div>`).join('');
+}
+
+function paymentsHistory(){
+  const all=collectBookings();
+  const entries=[];
+  all.forEach(b=>{(b.paymentLog||[]).forEach((p,i)=>{entries.push({...p,guest:b.guest,unit:b.unit,checkin:b.checkin,idx:i});});});
+  entries.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const el=document.getElementById('p-history');
+  if(!entries.length){el.innerHTML='<div class="empty">No payments recorded yet</div>';return;}
+  el.innerHTML=entries.slice(0,40).map(p=>`<div class="pay-hist-item"><div><div class="pay-hist-method">${esc(PAY_METHOD_LABEL[p.method]||p.method)}</div><div class="pay-hist-guest">${esc(p.guest)} · ${UNIT_NAMES[p.unit]||p.unit}</div>${p.reference?`<div class="pay-hist-ref">Ref: ${esc(p.reference)}</div>`:''}</div><div class="pay-hist-right"><div class="pay-hist-amt">${toM(p.amount)}</div><div class="pay-hist-date">${fmtPayDate(p.date)}</div><button class="pay-hist-del" onclick="deletePayEntry('${p.unit}','${p.checkin}',${p.idx})">Remove</button></div></div>`).join('');
+}
+
+function openPayPicker(){
+  const all=collectBookings().filter(b=>{const st=detailStage(b);return st==='confirmed'||st==='dp_requested'||st==='checked_in';}).sort((a,b)=>a.checkin<b.checkin?-1:1);
+  const el=document.getElementById('paypick-list');
+  if(!all.length){el.innerHTML='<div class="empty">No active bookings to record a payment against.</div>';}
+  else{
+    el.innerHTML=all.map(b=>`<button class="pick-card" onclick="closeModal('paypick');openPayModal('${b.unit}','${b.checkin}')"><div><div class="pick-name">${esc(b.guest)}</div><div class="pick-meta">${UNIT_NAMES[b.unit]||b.unit} · ${esc(b.checkin)} → ${esc(b.checkout)} · Balance ${toM(payBalance(b))}</div></div><span style="color:var(--ocean);font-size:18px;">›</span></button>`).join('');
+  }
+  document.getElementById('modal-paypick').classList.remove('hidden');
+}
+
+// ══════════════════════════════════════════
+// REPORTS
+// ══════════════════════════════════════════
+let _rptUnit='a',_rptYear=TODAY.getFullYear(),_rptMo=TODAY.getMonth();
+function reportUnit(u){_rptUnit=u;['a','b','all'].forEach(x=>{const b=document.getElementById('rpt-tab-'+x);if(b)b.className='ut3-btn'+(x===u?' act':'');});reportRender();}
+function reportPrev(){if(_rptMo===0){_rptMo=11;_rptYear--;}else _rptMo--;reportRender();}
+function reportNext(){if(_rptMo===11){_rptMo=0;_rptYear++;}else _rptMo++;reportRender();}
+
+// Pulled from the server's pre-built Monthly Revenue tab (action=stats,
+// type=monthly) instead of scanning the client's cached BK object. This
+// is what makes Reports correct for ANY month you navigate to — past or
+// future — not just the ~180-day window the app keeps loaded locally.
+// Falls back to a best-effort local computation (accurate only for
+// months inside that window) if the network call fails.
+async function reportRender(){
+  set('rpt-month',MONTHS[_rptMo]+' '+_rptYear);
+  set('rpt-occ','…');set('rpt-rev','…');set('rpt-bkgs','…');
+  set('rpt-paid','…');set('rpt-part','…');set('rpt-unp','…');set('rpt-total','…');
+  const pin=await requireOwnerPin();
+  try{
+    const res=await gsStatsMonthly(_rptUnit,_rptYear,_rptMo+1,pin);
+    set('rpt-occ',(res.occupancyPct||0)+'%');
+    set('rpt-rev',toM(res.total));
+    set('rpt-bkgs',res.bookings||0);
+    set('rpt-paid',toM(res.paid));set('rpt-part',toM(res.partial));set('rpt-unp',toM(res.unpaid));set('rpt-total',toM(res.total));
+  }catch(e){
+    reportRenderLocalFallback();
+  }
+}
+function reportRenderLocalFallback(){
+  const units=_rptUnit==='all'?['a','b']:[_rptUnit];
+  const dm=new Date(_rptYear,_rptMo+1,0).getDate();
+  const ms=`${_rptYear}-${String(_rptMo+1).padStart(2,'0')}-01`;
+  const me=`${_rptYear}-${String(_rptMo+1).padStart(2,'0')}-${String(dm).padStart(2,'0')}`;
+  let paid=0,part=0,unp=0,nights=0,bookings=0;const seen=new Set();
+  units.forEach(u=>{Object.values(BK[u]||{}).forEach(b=>{
+    if(detailStage(b)==='cancelled')return;
+    if(b.date>=ms&&b.date<=me)nights++;
+    const gk=u+'|'+b.guest+'|'+b.checkin;
+    if(!seen.has(gk)&&b.checkin>=ms&&b.checkin<=me){seen.add(gk);bookings++;const t=parseFloat(b.total)||0;if(b.payment==='paid')paid+=t;else if(b.payment==='partial')part+=t;else unp+=t;}
+  });});
+  const total=paid+part+unp,slots=dm*units.length;
+  set('rpt-occ',slots>0?Math.round((nights/slots)*100)+'%':'0%');
+  set('rpt-rev',toM(total));
+  set('rpt-bkgs',bookings);
+  set('rpt-paid',toM(paid));set('rpt-part',toM(part));set('rpt-unp',toM(unp));set('rpt-total',toM(total));
+}
+
+// ══════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════
+function settingsRender(){
+  document.getElementById('set-wd').value=RATES.weekday;
+  document.getElementById('set-we').value=RATES.weekend;
+  document.getElementById('set-hol').value=RATES.holiday;
+  document.getElementById('set-hols').value=(RATES.holidays||[]).join('\n');
+  document.getElementById('set-bank-name').value=BANK.name;
+  document.getElementById('set-bank-number').value=BANK.number;
+  document.getElementById('set-policy').value=POLICY;
+  set('set-pin-status',ownerPin?'PIN saved on this device':'Not signed in');
+}
+function saveRatesSettings(){
+  const wd=parseFloat(document.getElementById('set-wd').value)||0,we=parseFloat(document.getElementById('set-we').value)||0,ho=parseFloat(document.getElementById('set-hol').value)||0;
+  if(!wd||!we){showToast('⚠️ Enter weekday and weekend rates');return;}
+  const hd=document.getElementById('set-hols').value.trim();
+  RATES={weekday:wd,weekend:we,holiday:ho,holidays:hd?hd.split('\n').map(s=>s.trim()).filter(s=>s):[]};
+  localStorage.setItem(RATES_KEY,JSON.stringify(RATES));showToast('✅ Rates saved!');
+}
+function saveBankSettings(){
+  const name=document.getElementById('set-bank-name').value.trim()||'Liwliwa Beach House';
+  const number=document.getElementById('set-bank-number').value.trim()||'09XXXXXXXXX';
+  BANK={name,number};saveBank();showToast('✅ Bank details saved!');
+}
+function savePolicySettings(){
+  POLICY=document.getElementById('set-policy').value.trim();savePolicy();showToast('✅ Policy saved!');
+}
+
+// ══════════════════════════════════════════
+// FULL-SCREEN MODE
+// ══════════════════════════════════════════
+// Hides the browser's address bar and the device's on-screen navigation
+// bar while the app is open. Browsers only allow this in response to a
+// genuine user tap (never automatically on page load), so it's primed
+// on the very first tap anywhere in the app — that one tap both does
+// whatever the person intended AND silently enters full-screen — and
+// the ⛶ button in the header is there to re-enter it manually if the
+// OS ever kicks it back out (e.g. after the app is backgrounded).
+//
+// Platform note: this works well on Android (Chrome and most browsers
+// support the Fullscreen API for ordinary pages). iOS Safari does not
+// support requesting full-screen for regular page content at all —
+// that's a platform restriction, not something a fix here can work
+// around. On iPhone/iPad, "Add to Home Screen" (already configured via
+// the apple-mobile-web-app meta tags) remains the closest equivalent.
+function requestAppFullscreen(){
+  const el=document.documentElement;
+  const req=el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen;
+  if(!req)return;
+  try{const result=req.call(el);if(result&&typeof result.catch==='function')result.catch(()=>{});}catch(e){}
+}
+function exitAppFullscreen(){
+  const exit=document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen||document.msExitFullscreen;
+  if(!exit)return;
+  try{const result=exit.call(document);if(result&&typeof result.catch==='function')result.catch(()=>{});}catch(e){}
+}
+function isAppFullscreen(){
+  return !!(document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement);
+}
+function toggleFullscreen(){
+  if(isAppFullscreen())exitAppFullscreen();else requestAppFullscreen();
+}
+function updateFullscreenBtn(){
+  const btn=document.getElementById('fs-toggle-btn');
+  if(btn)btn.textContent=isAppFullscreen()?'⤡':'⛶';
+}
+['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(ev=>document.addEventListener(ev,updateFullscreenBtn));
+(function primeFullscreenOnFirstTap(){
+  const trigger=()=>{requestAppFullscreen();document.removeEventListener('click',trigger);document.removeEventListener('touchend',trigger);};
+  document.addEventListener('click',trigger,{once:true});
+  document.addEventListener('touchend',trigger,{once:true});
+})();
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+updPending();renderAll();fetchAll();
+setInterval(()=>{if(navigator.onLine)fetchAll();},60000);
+setInterval(()=>{if(document.getElementById('page-dashboard')&&document.getElementById('page-dashboard').classList.contains('active'))dashPending();},30000);
+</script>
+</body>
+</html>
