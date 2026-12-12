@@ -37,7 +37,8 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
-window.doLogin=async()=>{$('lerr').textContent='';try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value)}catch(e){$('lerr').textContent='Wrong email or password.'}};
+const loginMsg=e=>({'auth/invalid-credential':'Wrong email or password, or this user was not created in Firebase → Authentication → Users.','auth/invalid-email':'That email address is not valid.','auth/user-disabled':'This user is disabled in Firebase.','auth/too-many-requests':'Too many attempts. Wait a few minutes, then try again.','auth/network-request-failed':'No internet connection.','auth/operation-not-allowed':'Email/Password sign-in is not turned on in Firebase → Authentication → Sign-in method.','auth/invalid-api-key':'firebase-config.js has a wrong apiKey.','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'firebase-config.js has a wrong apiKey.'}[e.code]||('Sign-in failed: '+(e.code||e.message)));
+window.doLogin=async()=>{$('lerr').textContent='';try{await signInWithEmailAndPassword(auth,$('em').value.trim().toLowerCase(),$('pw').value)}catch(e){console.error(e);$('lerr').textContent=loginMsg(e)}};
 onAuthStateChanged(auth,u=>{const ok=u&&!u.isAnonymous;$('login').style.display=ok?'none':'';$('main').style.display=ok?'':'none'});
 
 const kd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
