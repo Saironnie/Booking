@@ -35,6 +35,8 @@ h1,h2,.sheet-title,.header-title{font-family:var(--font-d);}
 .header-sub{color:rgba(255,255,255,0.85);font-size:11px;font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:1.8px;text-shadow:0 1px 4px rgba(0,0,0,0.3);}
 .header-title{color:#fff;font-size:27px;font-weight:800;letter-spacing:-0.3px;text-shadow:0 2px 10px rgba(0,0,0,0.32);}
 .header-tag{color:rgba(255,255,255,0.88);font-size:12.5px;margin-top:7px;text-shadow:0 1px 4px rgba(0,0,0,0.26);}
+.back{position:absolute;top:14px;left:14px;padding:9px 15px;border-radius:999px;background:rgba(255,255,255,.92);color:#16414b;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.back:active{background:#fff}
 .unit-tabs{display:flex;gap:8px;padding:18px 18px 0;}
 .unit-tab{flex:1;padding:12px 0;border-radius:13px;border:1.5px solid var(--border);background:#fff;color:var(--ink-mid);font-size:14px;font-weight:700;}
 .unit-tab.active-a{background:var(--ocean);color:#fff;border-color:var(--ocean);}
@@ -120,7 +122,8 @@ h1,h2,.sheet-title,.header-title{font-family:var(--font-d);}
 <div class="bg-photo"></div>
 <div id="app">
   <div class="header">
-    <div class="header-sub"><a href="./" style="color:inherit;text-decoration:none;">‹ Liwliwa Beach House</a></div>
+    <a class="back" href="index.html">‹ Back to website</a>
+    <div class="header-sub">Liwliwa Beach House</div>
     <div class="header-title">Check Availability</div>
     <div class="header-tag">Tap a green date to request a booking</div>
   </div>
