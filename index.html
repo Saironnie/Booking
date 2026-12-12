@@ -82,13 +82,35 @@ background:url(hero.jpg) center/cover no-repeat,url(beach-bg.jpg) 50% 58%/cover 
 .band h2{font-family:var(--m);font-size:22px;margin-bottom:6px}
 .band p{color:var(--mid);font-size:14px;margin-bottom:18px}
 .band a.go{display:inline-block;width:auto;padding:14px 34px;text-decoration:none}
+.about{display:grid;gap:26px}
+@media(min-width:820px){.about{grid-template-columns:1fr 1fr;gap:56px;align-items:start}}
+.about h2,.sec h2.l{font-family:var(--m);font-weight:700;font-size:26px;line-height:1.3}
+.about p{font-size:15px;color:var(--mid);margin-bottom:12px;max-width:34em}
+.why{display:grid;gap:22px;margin-top:34px}
+@media(min-width:700px){.why{grid-template-columns:repeat(3,1fr)}}
+.why h3{font-family:var(--m);font-size:16px;margin-bottom:4px;padding-top:12px;border-top:3px solid var(--teal)}
+.why p{font-size:14px;color:var(--mid)}
+.steps{list-style:none;padding:0;display:grid;gap:18px;counter-reset:s}
+@media(min-width:700px){.steps{grid-template-columns:repeat(3,1fr);gap:30px}}
+.steps li{counter-increment:s;font-size:14px;color:var(--mid)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;margin-bottom:10px;border-radius:50%;background:var(--teal);color:#fff;font-family:var(--m);font-weight:700;font-size:14px}
+.steps b{display:block;font-family:var(--m);font-size:16px;color:var(--ink);margin-bottom:2px}
+.note{margin-top:26px;padding:18px 20px;background:var(--wash);font-size:14px;color:var(--mid)}
+.note a{color:var(--teal-d);font-weight:600}
+.faq{max-width:760px;margin:0 auto}
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}
+.faq summary{cursor:pointer;font-family:var(--m);font-weight:600;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";color:var(--teal-d);font-size:20px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin-top:10px;font-size:14px;color:var(--mid)}
+.fl{margin-top:10px}.fl a{margin:0 8px;font-weight:600}
 footer{padding:26px 22px 38px;text-align:center;font-size:13px;color:var(--mid)}
 </style>
 </head>
 <body>
 <nav class="nav"><div class="wrap">
   <a class="logo" href="#top"><i>L</i>Liwliwa Beach House</a>
-  <div class="links"><a href="#top">Home</a><a href="#units">Units</a><a href="#gallery">Gallery</a><a href="#amenities">Amenities</a><a href="#contact">Contact</a><a class="bk" href="book.html">Book now</a></div>
+  <div class="links"><a href="#top">Home</a><a href="#about">About</a><a href="#units">Units</a><a href="#amenities">Amenities</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a class="bk" href="book.html">Book now</a></div>
 </div></nav>
 
 <header class="hero" id="top"><div class="wrap">
@@ -121,6 +143,21 @@ footer{padding:26px 22px 38px;text-align:center;font-size:13px;color:var(--mid)}
     <div class="tile g5" role="img" aria-label="Pebbles on the sand"></div>
   </section>
 
+  <section class="sec" id="about">
+    <div class="about">
+      <h2 class="l">A beach house for slow days and big sunsets.</h2>
+      <div>
+        <p>Liwliwa Beach House is a new beachfront stay in Liwliwa, San Felipe, Zambales, opening in March 2027. It is made for families, barkadas and couples who want a simple, comfortable base next to the water.</p>
+        <p>Wake up to the sound of the waves, spend the day on the sand or in the surf, and end it watching the sun go down. Book the unit for your group and make it your own.</p>
+      </div>
+    </div>
+    <div class="why">
+      <div><h3>Surf and sea</h3><p>Liwliwa is known for its beach and surf, a favorite for first-timers learning to ride a wave.</p></div>
+      <div><h3>Sunsets</h3><p>The Zambales coast faces west, so the evenings are made for sitting outside and watching the sky change.</p></div>
+      <div><h3>Easy beach days</h3><p>Swim, walk the shoreline, or just relax. There is no schedule to follow here.</p></div>
+    </div>
+  </section>
+
   <section class="sec" id="units">
     <div class="head"><h2>Our Units</h2><p>Pick the one that fits your group.</p></div>
     <div class="units">
@@ -141,15 +178,37 @@ footer{padding:26px 22px 38px;text-align:center;font-size:13px;color:var(--mid)}
       <figure><img src="amenity-grill.jpg" alt="Outdoor grill" loading="lazy"/><figcaption>Outdoor grill</figcaption></figure>
     </div>
   </section>
+
+  <section class="sec" id="how">
+    <div class="head"><h2>How booking works</h2><p>Three simple steps. No payment is taken online.</p></div>
+    <ol class="steps">
+      <li><b>Pick your dates</b>Choose your unit and see which nights are free on the calendar.</li>
+      <li><b>Send your request</b>Enter your name and contact number. You will see an estimated total before you send.</li>
+      <li><b>Confirm with a down payment</b>We message you to confirm availability. Your dates are reserved once we receive a 50% down payment via GCash.</li>
+    </ol>
+    <p class="note">Rates depend on the night: weekdays, weekends and holidays are priced differently. The estimate on the booking page is a guide, and we confirm the final price by message. <a href="book.html">See rates for your dates</a></p>
+  </section>
+
+  <section class="sec" id="faq">
+    <div class="head"><h2>Questions</h2><p>Quick answers before you book.</p></div>
+    <div class="faq">
+      <!-- EDIT: add your cancellation policy, pets, number of guests, and other house rules here -->
+      <details><summary>Do I pay when I book online?</summary><p>No. The booking form only sends us a request. We message you to confirm, then ask for a 50% down payment via GCash.</p></details>
+      <details><summary>Is my booking confirmed right away?</summary><p>Not yet. A request stays pending until we confirm that your dates are available and your down payment is received.</p></details>
+      <details><summary>How many nights can I book?</summary><p>Up to 30 nights per request. For longer stays, message us directly.</p></details>
+      <details><summary>What are the check-in and check-out times?</summary><p>We will share these when you book. Message us if you need to arrive early or leave late and we will try to help.</p></details>
+      <details><summary>How do I reach you?</summary><p>Message us on Facebook Messenger. We reply to booking questions there.</p></details>
+    </div>
+  </section>
 </main>
 
 <section class="band" id="contact">
   <h2>Ready to plan your stay?</h2>
-  <p>Questions first? Message us on Facebook.</p>
+  <p>Liwliwa, San Felipe, Zambales · Opening March 2027<br/>Questions first? Message us on Facebook.</p>
   <a class="go" href="book.html">Check Availability</a>
-  <p style="margin:14px 0 0"><a href="https://m.me/YOUR_FACEBOOK_PAGE">Message us</a> · <a href="https://facebook.com/YOUR_FACEBOOK_PAGE">Facebook page</a></p>
+  <p style="margin:14px 0 0"><a href="https://www.facebook.com/share/1KgopdUP2v/">Message us</a> · <a href="https://www.facebook.com/share/1KgopdUP2v/">Facebook page</a></p>
 </section>
-<footer>© Liwliwa Beach House · Liwliwa, San Felipe, Zambales</footer>
+<footer>© Liwliwa Beach House · Liwliwa, San Felipe, Zambales<div class="fl"><a href="book.html">Book now</a><a href="#faq">FAQ</a><a href="https://www.facebook.com/share/1KgopdUP2v/">Facebook</a></div></footer>
 
 <script>
 (function(){
