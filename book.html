@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Liwliwa"/>
+<title>Liwliwa Beach House — Book Now</title>
+<meta name="description" content="Check availability and request a booking at Liwliwa Beach House, Liwliwa, San Felipe, Zambales. Opening March 2027."/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Liwliwa Beach House — Book Now"/>
+<meta property="og:description" content="Check availability and request a booking. Opening March 2027 in Liwliwa, Zambales."/>
+<meta property="og:image" content="https://YOURDOMAIN.com/beach-bg.jpg"/>
+<meta property="og:url" content="https://YOURDOMAIN.com/book.html"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%8A%3C/text%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+--ocean:#4c6567;--ocean-deep:#16414b;--ocean-pale:#edf0f0;
+--green:#2f9e5b;--green-bg:#e5f5eb;--amber:#b3781f;--amber-bg:#faf1e2;
+--red:#c1504b;--red-bg:#f8e9e8;--sand:#9e6111;--sand-bg:#f5efe7;
+--ink:#12232b;--ink-mid:#54666f;--ink-soft:#8b98a1;
+--surface:#fff;--ground:#f5f8f9;--border:#e3e9eb;
+--radius:16px;--font-d:'Manrope',system-ui,sans-serif;--font-b:'Inter',system-ui,sans-serif;
+}
+body{font-family:var(--font-b);background:var(--ground);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;}
+button{font-family:var(--font-b);cursor:pointer;}
+input,textarea{font-family:var(--font-b);}
+h1,h2,.sheet-title,.header-title{font-family:var(--font-d);}
+#app{max-width:440px;margin:0 auto;min-height:100vh;padding-bottom:100px;}
+.header{position:relative;background:linear-gradient(180deg,rgba(8,22,27,0.62) 0%,rgba(10,30,36,0.42) 55%,rgba(12,36,43,0.30) 100%);border-radius:0 0 26px 26px;padding:52px 22px 28px;text-align:center;}
+.header-sub{color:rgba(255,255,255,0.85);font-size:11px;font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:1.8px;text-shadow:0 1px 4px rgba(0,0,0,0.3);}
+.header-title{color:#fff;font-size:27px;font-weight:800;letter-spacing:-0.3px;text-shadow:0 2px 10px rgba(0,0,0,0.32);}
+.header-tag{color:rgba(255,255,255,0.88);font-size:12.5px;margin-top:7px;text-shadow:0 1px 4px rgba(0,0,0,0.26);}
+.unit-tabs{display:flex;gap:8px;padding:18px 18px 0;}
+.unit-tab{flex:1;padding:12px 0;border-radius:13px;border:1.5px solid var(--border);background:#fff;color:var(--ink-mid);font-size:14px;font-weight:700;}
+.unit-tab.active-a{background:var(--ocean);color:#fff;border-color:var(--ocean);}
+.unit-tab.active-b{background:var(--sand);color:#fff;border-color:var(--sand);}
+.legend{display:flex;gap:16px;justify-content:center;padding:16px 16px 4px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-mid);font-weight:700;}
+.legend-dot{width:11px;height:11px;border-radius:4px;}
+.month-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 22px 8px;}
+.nav-btn{background:#fff;border:1.5px solid var(--border);border-radius:11px;width:38px;height:38px;font-size:20px;color:var(--ocean);display:flex;align-items:center;justify-content:center;}
+.nav-btn:disabled{opacity:.35;}
+.month-title{font-size:16.5px;font-weight:800;color:var(--ink);}
+.cal-wrap{padding:0 14px;}
+.day-headers{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:5px;}
+.day-head{text-align:center;font-size:10px;font-weight:700;color:var(--ink-soft);padding:4px 0;}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.day-cell{border:1.5px solid var(--border);border-radius:12px;padding:9px 4px;min-height:50px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;}
+.day-cell.avail{background:var(--green-bg);border-color:#a9d6bb;}
+.day-cell.booked{background:var(--red-bg);border-color:#e3bcb9;opacity:0.7;}
+.day-cell.past{background:#f6f8f9;opacity:0.42;}
+.day-cell.checkout-day{background:#dcecf1;border-color:#bcdbe3;}
+.day-num{font-size:13.5px;font-weight:700;color:var(--ink);}
+.day-label{font-size:8px;font-weight:700;margin-top:1px;color:var(--ocean-deep);}
+.info-card{margin:18px 18px 0;background:#fff;border-radius:14px;padding:16px;border:1.5px solid var(--border);text-align:center;}
+.info-card .icon{font-size:26px;margin-bottom:6px;}
+.info-card .txt{font-size:12.5px;color:var(--ink-mid);font-weight:600;line-height:1.6;}
+.fab{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--ocean),var(--ocean-deep));color:#fff;border:none;border-radius:14px;padding:16px 34px;font-size:15px;font-weight:800;box-shadow:0 8px 22px rgba(10,76,96,0.4);font-family:var(--font-d);}
+.overlay{position:fixed;inset:0;background:rgba(10,25,30,0.5);z-index:100;display:flex;align-items:flex-end;justify-content:center;}
+.overlay.hidden{display:none;}
+.sheet{background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:440px;padding:16px 24px 36px;max-height:90vh;overflow-y:auto;}
+.sheet-handle{width:38px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px;}
+.sheet-title{font-size:19px;font-weight:800;color:var(--ink);margin-bottom:4px;text-align:center;letter-spacing:-0.2px;}
+.sheet-sub{font-size:12.5px;color:var(--ink-mid);text-align:center;margin-bottom:18px;}
+.sheet-unit-tag{display:inline-block;padding:4px 13px;border-radius:20px;font-size:12px;font-weight:800;margin-bottom:4px;text-align:center;width:100%;}
+.sheet-unit-tag.ua{background:var(--ocean-pale);color:var(--ocean-deep);}
+.sheet-unit-tag.ub{background:var(--sand-bg);color:var(--sand);}
+.policy-box{background:#faf7f0;border:1.5px solid #e6d4b3;border-radius:13px;padding:13px 14px;margin-bottom:18px;font-size:12px;line-height:1.65;color:#6b4a2e;}
+.form-label{font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;}
+.form-group{margin-bottom:14px;}
+.form-input{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font-size:15px;outline:none;color:var(--ink);background:#fbfcfc;}
+.form-input:focus{border-color:var(--ocean);background:#fff;}
+.form-row{display:flex;gap:10px;}
+.form-row .form-group{flex:1;min-width:0;}
+.price-box{background:var(--ocean-pale);border:none;border-radius:13px;padding:13px 14px;margin-bottom:14px;display:none;}
+.price-box-title{font-size:11px;font-weight:800;color:var(--ocean-deep);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;}
+.price-line{display:flex;justify-content:space-between;font-size:13px;color:var(--ink);padding:2px 0;gap:8px;}
+.price-total-line{display:flex;justify-content:space-between;font-size:15.5px;font-weight:800;color:var(--ocean-deep);border-top:1px solid #bcdbe3;padding-top:6px;margin-top:6px;}
+.price-note{font-size:11px;color:var(--ink-soft);margin-top:6px;}
+.submit-btn{width:100%;padding:16px 0;border-radius:13px;background:linear-gradient(135deg,var(--ocean),var(--ocean-deep));color:#fff;border:none;font-size:15px;font-weight:800;margin-top:8px;margin-bottom:10px;font-family:var(--font-d);}
+.submit-btn:disabled{opacity:.6;}
+.cancel-btn{width:100%;padding:13px 0;border-radius:13px;background:var(--ground);color:var(--ink-mid);border:1.5px solid var(--border);font-size:14px;font-weight:700;}
+.form-error{display:none;background:var(--red-bg);border:1.5px solid #e3bcb9;color:#8a2f2b;border-radius:12px;padding:11px 13px;font-size:12.5px;font-weight:600;line-height:1.5;margin-bottom:10px;}
+.success-icon{font-size:52px;text-align:center;margin-bottom:10px;}
+.success-title{font-size:20px;font-weight:800;color:var(--ink);text-align:center;margin-bottom:8px;}
+.success-text{font-size:14px;color:var(--ink-mid);text-align:center;line-height:1.65;margin-bottom:20px;}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 24px;border-radius:12px;font-size:13.5px;font-weight:600;z-index:200;max-width:90vw;text-align:center;opacity:0;transition:opacity 0.3s;pointer-events:none;}
+.toast.show{opacity:1;}
+.spinner{display:inline-block;width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--ocean);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading{grid-column:1/-1;text-align:center;padding:44px 0;color:var(--ink-soft);}
+.retry-btn{margin-top:10px;padding:9px 18px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-weight:700;color:var(--ocean-deep);}
+
+/* Fixed full-viewport photo layer. Put beach-bg.jpg next to this file.
+   If the photo is missing, the soft sea-and-sand gradient behind it shows instead. */
+.bg-photo{position:fixed;inset:0;z-index:-1;background:
+  linear-gradient(180deg,rgba(8,16,22,0.30) 0%,rgba(10,20,26,0.20) 40%,rgba(14,26,32,0.32) 100%),
+  url('beach-bg.jpg') center/cover no-repeat,
+  linear-gradient(180deg,#8fc3cf 0%,#cfe3e0 55%,#eadfc6 100%);}
+
+/* Frosted-glass surfaces */
+.unit-tab{background:rgba(255,255,255,0.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+.unit-tab.active-a{background:var(--ocean);}
+.unit-tab.active-b{background:var(--sand);}
+.info-card{background:rgba(255,255,255,0.80);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+.sheet{background:rgba(255,255,255,0.93);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}
+.cal-wrap{background:rgba(255,255,255,0.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:18px;padding-top:10px;padding-bottom:4px;margin:0 10px;}
+.day-headers{padding:0 4px;}
+.grid{padding:0 4px 6px;}
+.month-nav{background:rgba(255,255,255,0.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:16px;margin:16px 14px 8px;padding:10px 12px;}
+.legend{background:rgba(255,255,255,0.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px;margin:16px 14px 0;padding:12px 10px;}
+</style>
+</head>
+<body>
+<div class="bg-photo"></div>
+<div id="app">
+  <div class="header">
+    <div class="header-sub"><a href="./" style="color:inherit;text-decoration:none;">‹ Liwliwa Beach House</a></div>
+    <div class="header-title">Check Availability</div>
+    <div class="header-tag">Tap a green date to request a booking</div>
+  </div>
+
+  <div class="unit-tabs">
+    <button class="unit-tab active-a" id="tab-a" onclick="switchUnit('a')">Unit A</button>
+    <button class="unit-tab" id="tab-b" onclick="switchUnit('b')">Unit B</button>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#2f9e5b;"></div>Available</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#7ab3c2;"></div>Checkout day</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#c1504b;"></div>Booked</div>
+  </div>
+
+  <div class="month-nav">
+    <button class="nav-btn" id="btn-prev" onclick="prevMonth()">‹</button>
+    <div class="month-title" id="month-title"></div>
+    <button class="nav-btn" id="btn-next" onclick="nextMonth()">›</button>
+  </div>
+
+  <div class="cal-wrap">
+    <div class="day-headers">
+      <div class="day-head">Sun</div><div class="day-head">Mon</div><div class="day-head">Tue</div>
+      <div class="day-head">Wed</div><div class="day-head">Thu</div><div class="day-head">Fri</div><div class="day-head">Sat</div>
+    </div>
+    <div class="grid" id="calendar-grid"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+
+  <div class="info-card">
+    <div class="icon">📋</div>
+    <div class="txt">Rates shown are estimates. The owner will confirm final pricing and payment details after your booking. Questions? <a href="https://m.me/YOUR_FACEBOOK_PAGE" style="color:var(--ocean-deep);font-weight:700;">Message us on Facebook</a>.</div>
+  </div>
+
+  <button class="fab" onclick="openForm(null)">Request a Booking</button>
+</div>
+
+<!-- BOOKING FORM -->
+<div class="overlay hidden" id="modal-form" onclick="closeModal('form')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-unit-tag ua" id="form-unit-tag">Unit A</div>
+    <div class="sheet-title">Request a Booking</div>
+    <div class="sheet-sub">Fill in your details below</div>
+
+    <div class="policy-box"><b>Reservation Policy</b><br><br>Submitting this form is a <b>booking request only</b>.<br><br>Reservations are <b>not confirmed immediately</b> and remain pending until:<br>• Availability has been verified.<br>• The required down payment has been received within the payment period.<br><br>Payment instructions will be sent by our team after we review your request.<br><br>If payment is not received within the allotted time, the reservation request may be cancelled and the dates may be released to other guests.</div>
+
+    <div class="form-group"><div class="form-label">Your Name *</div><input class="form-input" id="g-guest" type="text" maxlength="80" placeholder="e.g. Juan dela Cruz"/></div>
+    <div class="form-group"><div class="form-label">Contact Number *</div><input class="form-input" id="g-contact" type="tel" maxlength="40" placeholder="09xxxxxxxxx"/></div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Check-in *</div><input class="form-input" id="g-checkin" type="date" onchange="onGuestDateChange('in')"/></div>
+      <div class="form-group"><div class="form-label">Check-out *</div><input class="form-input" id="g-checkout" type="date" onchange="onGuestDateChange('out')"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Nights</div><input class="form-input" id="g-nights" type="number" value="1" min="1" readonly style="background:#f2f5f6;"/></div>
+      <div class="form-group"><div class="form-label">No. of Guests</div><input class="form-input" id="g-pax" type="number" value="1" min="1" max="50"/></div>
+    </div>
+
+    <div class="price-box" id="g-price-box">
+      <div class="price-box-title">Estimated Price</div>
+      <div id="g-price-lines"></div>
+      <div class="price-total-line" id="g-price-total"></div>
+      <div class="price-note">Payment details will be arranged with the owner after booking.</div>
+    </div>
+
+    <div class="form-group"><div class="form-label">Message (optional)</div><input class="form-input" id="g-note" type="text" maxlength="500" placeholder="Any special requests?"/></div>
+
+    <!-- Honeypot: invisible to people, bots fill it in -->
+    <input type="text" id="g-hp" name="website" autocomplete="off" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true"/>
+
+    <div class="price-note" style="margin:0 0 10px;">We use your name and contact number only to handle your booking and will not share them.</div>
+    <div class="form-error" id="form-error"></div>
+    <button class="submit-btn" id="submit-btn" onclick="submitBooking()">Submit Booking Request</button>
+    <button class="cancel-btn" onclick="closeModal('form')">Cancel</button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="overlay hidden" id="modal-success">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="success-icon">🎉</div>
+    <div class="success-title">Reservation Pending</div>
+    <div class="success-text" id="success-text"></div>
+    <button class="submit-btn" onclick="closeModal('success')">Done</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, query, where, onSnapshot, writeBatch, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const UNIT_NAMES = { a:'Unit A', b:'Unit B' };
+const MAX_NIGHTS = 30;
+const OPENING_DATE = '2027-03-01';   // resort opening: no bookings before this date
+const MAX_REQUESTS_PER_DAY = 3;      // must match the [1-3] slot pattern in firestore.rules
+const MONTHS_AHEAD = 17;             // calendar window (availability is loaded for ~18 months)
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toKey(y,m,d){ return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function keyOf(date){ return toKey(date.getFullYear(),date.getMonth(),date.getDate()); }
+function addDays(key,n){ const d=new Date(key+'T00:00:00'); d.setDate(d.getDate()+n); return keyOf(d); }
+function nightsBetween(a,b){ return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000); }
+// Same format the security rules use for the daily limit (UTC, no zero padding)
+function utcDay(){ const n=new Date(); return `${n.getUTCFullYear()}-${n.getUTCMonth()+1}-${n.getUTCDate()}`; }
+
+/* ---------- Rates (owner sets them in the owner app; defaults used until then) ---------- */
+let RATES = { weekday:2500, weekend:3500, holiday:4500, holidays:['2026-12-25','2026-12-31','2027-01-01','2027-03-25','2027-03-26','2027-03-27','2027-04-09','2027-05-01','2027-06-12','2027-08-30','2027-11-01','2027-11-30','2027-12-24','2027-12-25','2027-12-30','2027-12-31'] };
+async function loadRates(){
+  try{
+    const snap = await getDoc(doc(db,'settings','rates'));
+    if(snap.exists()){
+      const r = snap.data();
+      ['weekday','weekend','holiday'].forEach(k=>{ if(typeof r[k]==='number') RATES[k]=r[k]; });
+      if(Array.isArray(r.holidays)) RATES.holidays=r.holidays;
+      const ci=document.getElementById('g-checkin').value, co=document.getElementById('g-checkout').value;
+      if(ci&&co) updateGuestPriceBox(ci,co);
+    }
+  }catch(e){ /* keep defaults */ }
+}
+function getRateForDate(key){
+  if((RATES.holidays||[]).includes(key)) return RATES.holiday;
+  const dow=new Date(key+'T00:00:00').getDay();
+  return (dow===5||dow===6)?RATES.weekend:RATES.weekday;   // Fri & Sat nights
+}
+function calcBreakdown(checkin,checkout){
+  if(!checkin||!checkout) return null;
+  const nights=nightsBetween(checkin,checkout);
+  if(nights<1) return null;
+  let total=0, lines=[], i=0;
+  while(i<nights){
+    const k=addDays(checkin,i);
+    const rate=getRateForDate(k);
+    const isHol=(RATES.holidays||[]).includes(k);
+    const dow=new Date(k+'T00:00:00').getDay();
+    const label=isHol?'Holiday':(dow===5||dow===6)?'Weekend':'Weekday';
+    let count=1;
+    while(i+count<nights){
+      const k2=addDays(checkin,i+count);
+      if(getRateForDate(k2)===rate && ((RATES.holidays||[]).includes(k2)===isHol)) count++; else break;
+    }
+    total+=rate*count;
+    lines.push({label,nights:count,rate,subtotal:rate*count});
+    i+=count;
+  }
+  return {nights,total,lines};
+}
+
+/* ---------- State ---------- */
+const today=new Date();
+const todayKey=keyOf(today);
+const MIN_KEY = todayKey>OPENING_DATE ? todayKey : OPENING_DATE;   // earliest bookable check-in
+let viewYear=+MIN_KEY.slice(0,4), viewMonth=+MIN_KEY.slice(5,7)-1;
+let currentUnit='a';
+let avail={a:{},b:{}};      // date -> {checkout, holdUntil(ms|null)}
+let loaded=false, loadFailed=false;
+let selectedDate=null, isSubmitting=false;
+
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3200); }
+function closeModal(n){ document.getElementById('modal-'+n).classList.add('hidden'); }
+function showFormError(msg){ const e=document.getElementById('form-error'); e.textContent=msg; e.style.display=msg?'block':'none'; }
+
+/* ---------- Availability (public collection: dates only, never names or phone numbers) ---------- */
+function isTaken(unit,key){
+  const r=avail[unit]&&avail[unit][key];
+  if(!r) return false;
+  if(r.holdUntil && r.holdUntil<Date.now()) return false;   // unpaid hold has expired
+  return true;
+}
+function isCheckoutDay(unit,key){
+  const m=avail[unit]||{};
+  for(const k in m){ if(m[k].checkout===key && !(m[k].holdUntil&&m[k].holdUntil<Date.now())) return true; }
+  return false;
+}
+function startAvailability(){
+  const from=addDays(todayKey,-1);
+  const to=addDays(todayKey,550);
+  const q=query(collection(db,'availability'),where('date','>=',from),where('date','<=',to));
+  onSnapshot(q,snap=>{
+    const next={a:{},b:{}};
+    snap.forEach(d=>{
+      const v=d.data();
+      if(next[v.unit]) next[v.unit][v.date]={checkout:v.checkout||'',holdUntil:(v.holdUntil&&v.holdUntil.toMillis)?v.holdUntil.toMillis():null};
+    });
+    avail=next; loaded=true; loadFailed=false; render(); applyPending();
+  },err=>{ console.error(err); loadFailed=true; render(); });
+}
+function retryLoad(){ loadFailed=false; loaded=false; render(); startAvailability(); }
+
+/* ---------- Calendar ---------- */
+function switchUnit(u){
+  currentUnit=u;
+  document.getElementById('tab-a').className='unit-tab'+(u==='a'?' active-a':'');
+  document.getElementById('tab-b').className='unit-tab'+(u==='b'?' active-b':'');
+  render();
+}
+function monthIndex(y,m){ return y*12+m; }
+function prevMonth(){ if(monthIndex(viewYear,viewMonth)<=monthIndex(+MIN_KEY.slice(0,4),+MIN_KEY.slice(5,7)-1)) return; let m=viewMonth,y=viewYear; if(m===0){m=11;y--;}else m--; viewYear=y; viewMonth=m; render(); }
+function nextMonth(){
+  let m=viewMonth,y=viewYear; if(m===11){m=0;y++;}else m++;
+  if(monthIndex(y,m)-monthIndex(today.getFullYear(),today.getMonth())>MONTHS_AHEAD) return;
+  viewYear=y; viewMonth=m; render();
+}
+function render(){
+  document.getElementById('month-title').textContent=MONTHS[viewMonth]+' '+viewYear;
+  document.getElementById('btn-prev').disabled=monthIndex(viewYear,viewMonth)<=monthIndex(+MIN_KEY.slice(0,4),+MIN_KEY.slice(5,7)-1);
+  document.getElementById('btn-next').disabled=monthIndex(viewYear,viewMonth)-monthIndex(today.getFullYear(),today.getMonth())>=MONTHS_AHEAD;
+  const grid=document.getElementById('calendar-grid');
+  if(loadFailed){
+    grid.innerHTML='<div class="loading" style="color:#c1504b;">⚠️ Could not load availability.<br><button class="retry-btn" onclick="retryLoad()">Try again</button></div>';
+    return;
+  }
+  if(!loaded){ grid.innerHTML='<div class="loading"><div class="spinner"></div></div>'; return; }
+  const days=new Date(viewYear,viewMonth+1,0).getDate();
+  const firstDay=new Date(viewYear,viewMonth,1).getDay();
+  let html='';
+  for(let i=0;i<firstDay;i++) html+='<div></div>';
+  for(let d=1;d<=days;d++){
+    const key=toKey(viewYear,viewMonth,d);
+    const isPast=key<MIN_KEY;
+    const occupied=isTaken(currentUnit,key);
+    let cls='day-cell', label='', onclick='';
+    if(isPast){ cls+=' past'; }
+    else if(occupied){ cls+=' booked'; }
+    else if(isCheckoutDay(currentUnit,key)){ cls+=' checkout-day'; label='<div class="day-label">↑ out</div>'; onclick=`onclick="openForm('${key}')"`; }
+    else{ cls+=' avail'; onclick=`onclick="openForm('${key}')"`; }
+    html+=`<div class="${cls}" ${onclick}><div class="day-num">${d}</div>${label}</div>`;
+  }
+  grid.innerHTML=html;
+}
+
+/* ---------- Form ---------- */
+function openForm(key){
+  selectedDate=key;
+  const ci=key||MIN_KEY;
+  const co=addDays(ci,1);
+  const tag=document.getElementById('form-unit-tag');
+  tag.className='sheet-unit-tag u'+currentUnit;
+  tag.textContent=UNIT_NAMES[currentUnit];
+  ['g-guest','g-contact','g-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('g-checkin').min=MIN_KEY;
+  document.getElementById('g-checkin').value=ci;
+  document.getElementById('g-checkout').min=co;
+  document.getElementById('g-checkout').value=co;
+  document.getElementById('g-nights').value='1';
+  document.getElementById('g-pax').value='1';
+  showFormError('');
+  updateGuestPriceBox(ci,co);
+  document.getElementById('modal-form').classList.remove('hidden');
+}
+function onGuestDateChange(which){
+  const ciEl=document.getElementById('g-checkin'), coEl=document.getElementById('g-checkout');
+  let ci=ciEl.value, co=coEl.value;
+  if(!ci) return;
+  if(ci<MIN_KEY){ ci=MIN_KEY; ciEl.value=ci; if(MIN_KEY===OPENING_DATE) showToast('We open on March 1, 2027'); }
+  coEl.min=addDays(ci,1);
+  if(!co || nightsBetween(ci,co)<1){ co=addDays(ci,1); coEl.value=co; if(which==='out') showToast('⚠️ Check-out must be after check-in'); }
+  const n=nightsBetween(ci,co);
+  document.getElementById('g-nights').value=n;
+  updateGuestPriceBox(ci,co);
+}
+function updateGuestPriceBox(ci,co){
+  const box=document.getElementById('g-price-box');
+  const bd=calcBreakdown(ci,co);
+  if(!bd){ box.style.display='none'; return; }
+  document.getElementById('g-price-lines').innerHTML=
+    bd.lines.map(l=>`<div class="price-line"><span>${l.label} × ${l.nights} night${l.nights>1?'s':''} @ ₱${l.rate.toLocaleString()}</span><span>₱${l.subtotal.toLocaleString()}</span></div>`).join('');
+  document.getElementById('g-price-total').innerHTML=
+    `<span>Total (${bd.nights} night${bd.nights>1?'s':''})</span><span>₱${bd.total.toLocaleString()}</span>`;
+  box.style.display='block';
+}
+
+/* ---------- Submit ---------- */
+let authPromise=null;
+function ensureAuth(){
+  if(auth.currentUser) return Promise.resolve(auth.currentUser);
+  if(!authPromise) authPromise=signInAnonymously(auth).then(c=>c.user).catch(e=>{ authPromise=null; throw e; });
+  return authPromise;
+}
+function slotKey(){ return 'liwliwa_slots_'+utcDay(); }
+function readSlots(){ try{ return parseInt(localStorage.getItem(slotKey()))||0; }catch(e){ return 0; } }
+function writeSlots(n){ try{ localStorage.setItem(slotKey(),String(n)); }catch(e){} }
+function withTimeout(p,ms){ return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('timeout'),{code:'timeout'})),ms))]); }
+
+function setBusy(b){
+  isSubmitting=b;
+  const btn=document.getElementById('submit-btn');
+  btn.disabled=b;
+  btn.textContent=b?'Submitting...':'Submit Booking Request';
+}
+
+async function submitBooking(){
+  if(isSubmitting) return;
+  showFormError('');
+
+  // Honeypot: real guests never see this field. Bots get a fake "thanks" and nothing is saved.
+  const hp=document.getElementById('g-hp');
+  if(hp && hp.value.trim()!==''){
+    closeModal('form');
+    document.getElementById('success-text').textContent='Thank you for your booking request!';
+    document.getElementById('modal-success').classList.remove('hidden');
+    return;
+  }
+
+  const guest=document.getElementById('g-guest').value.trim();
+  const contact=document.getElementById('g-contact').value.trim();
+  const checkin=document.getElementById('g-checkin').value;
+  const checkout=document.getElementById('g-checkout').value;
+  const pax=Math.max(1,Math.min(50,parseInt(document.getElementById('g-pax').value)||1));
+  const note=document.getElementById('g-note').value.trim().slice(0,500);
+
+  if(!guest){ showFormError('Please enter your name.'); return; }
+  if(contact.length<5){ showFormError('Please enter a valid contact number.'); return; }
+  if(!checkin||!checkout){ showFormError('Please select check-in and check-out dates.'); return; }
+  if(checkin<MIN_KEY){ showFormError(MIN_KEY===OPENING_DATE?'We open on March 1, 2027. Please choose a later check-in date.':'Check-in cannot be in the past.'); return; }
+  const nights=nightsBetween(checkin,checkout);
+  if(nights<1){ showFormError('Check-out must be after check-in.'); return; }
+  if(nights>MAX_NIGHTS){ showFormError(`Maximum ${MAX_NIGHTS} nights per booking.`); return; }
+
+  const nightKeys=[]; for(let i=0;i<nights;i++) nightKeys.push(addDays(checkin,i));
+  if(nightKeys.some(k=>isTaken(currentUnit,k))){ showFormError('Some of those dates are already booked. Please choose different dates.'); return; }
+
+  const slot=readSlots()+1;
+  if(slot>MAX_REQUESTS_PER_DAY){ showFormError('You have reached the daily limit for booking requests. Please try again tomorrow or message us directly.'); return; }
+
+  const bd=calcBreakdown(checkin,checkout);
+  const total=bd?bd.total:0;
+  setBusy(true);
+
+  try{
+    const user=await withTimeout(ensureAuth(),15000);
+    const bookingId=`${user.uid}_${utcDay()}_${slot}`;
+    const batch=writeBatch(db);
+    // 1) the private request (only the owner can ever read it)
+    batch.set(doc(db,'bookings',bookingId),{
+      unit:currentUnit, guest, contact, checkin, checkout, nights, pax, note,
+      estimatedTotal:total, status:'pending', paymentStatus:'unpaid', source:'guest',
+      uid:user.uid, createdAt:serverTimestamp()
+    });
+    // 2) one public "this night is taken" record per night. Same batch = all-or-nothing.
+    //    The database refuses the whole batch if any night already exists, so no double bookings.
+    nightKeys.forEach(k=>{
+      batch.set(doc(db,'availability',`${currentUnit}_${k}`),{unit:currentUnit,date:k,checkout,bookingId});
+    });
+    await withTimeout(batch.commit(),20000);
+
+    // Only reached when the server confirmed the save
+    writeSlots(slot);
+    closeModal('form');
+    document.getElementById('success-text').innerHTML=
+      `Your booking request for <b>${escHtml(UNIT_NAMES[currentUnit])}</b> from <b>${escHtml(checkin)}</b> to <b>${escHtml(checkout)}</b> has been received!<br><br>Estimated total: <b>₱${total.toLocaleString()}</b><br><br>The owner will contact <b>${escHtml(contact)}</b> to confirm payment details. Thank you! 🌴`;
+    document.getElementById('modal-success').classList.remove('hidden');
+  }catch(e){
+    console.error('Booking failed',e);
+    if(e.code==='timeout'){
+      showFormError('We could not confirm your request. Please check your connection and try again. Your request is not saved until you see the confirmation screen.');
+    }else if(e.code==='permission-denied'){
+      // Either someone just took a date, or this device hit the daily limit.
+      await new Promise(r=>setTimeout(r,600));
+      if(nightKeys.some(k=>isTaken(currentUnit,k))){
+        showFormError('Sorry, one of those dates was just booked by someone else. Please choose different dates.');
+      }else{
+        writeSlots(slot);
+        showFormError(slot>=MAX_REQUESTS_PER_DAY
+          ? 'We could not save your request and you have reached today’s limit. Please try again tomorrow or message us directly.'
+          : 'We could not save your request. Please try again.');
+      }
+    }else if(e.code==='auth/operation-not-allowed' || (e.code||'').startsWith('auth/')){
+      showFormError('Booking is temporarily unavailable. Please message us directly.');
+    }else{
+      showFormError('Something went wrong and your request was not saved. Please try again.');
+    }
+  }
+  setBusy(false);
+}
+
+/* ---------- Dates sent from the website's "Check Availability" box ---------- */
+let pending=null;
+try{
+  const q=new URLSearchParams(location.search), i=q.get('in')||'', o=q.get('out')||'', u=q.get('unit');
+  const ok=/^\d{4}-\d{2}-\d{2}$/;
+  if(ok.test(i)&&ok.test(o)&&nightsBetween(i,o)>=1&&i>=MIN_KEY) pending={i,o,u:u==='b'?'b':'a'};
+}catch(e){}
+function applyPending(){
+  if(!pending) return;
+  const p=pending; pending=null;
+  switchUnit(p.u);
+  viewYear=+p.i.slice(0,4); viewMonth=+p.i.slice(5,7)-1; render();
+  const n=nightsBetween(p.i,p.o);
+  let free=n<=MAX_NIGHTS;
+  for(let k=0;k<n&&free;k++) if(isTaken(p.u,addDays(p.i,k))) free=false;
+  if(!free){ showToast('Those dates are not available. Please pick other dates.'); return; }
+  openForm(p.i);
+  document.getElementById('g-checkout').value=p.o;
+  onGuestDateChange('out');
+}
+
+/* ---------- Wire up ---------- */
+Object.assign(window,{switchUnit,prevMonth,nextMonth,openForm,closeModal,onGuestDateChange,submitBooking,retryLoad});
+render();
+startAvailability();
+loadRates();
+ensureAuth().catch(()=>{});   // warm up the anonymous sign-in so submitting is instant
+</script>
+</body>
+</html>
