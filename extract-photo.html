@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Beach photo extractor</title>
+<style>
+body{font-family:system-ui,sans-serif;padding:22px;max-width:460px;margin:0 auto;color:#12232b}
+a.btn{display:none;margin:14px 0;padding:14px 18px;border-radius:12px;background:#16414b;color:#fff;font-weight:700;text-decoration:none;text-align:center}
+img{max-width:100%;border-radius:12px;display:none}
+</style></head>
+<body>
+<h2>Beach photo extractor</h2>
+<p id="s">Reading your current guest page…</p>
+<a class="btn" id="d" download="beach-bg.jpg">Download beach-bg.jpg</a>
+<img id="p" alt="Beach preview"/>
+<p style="font-size:13px;color:#54666f;margin-top:16px">One-time helper. Run it BEFORE replacing index.html, then upload the downloaded beach-bg.jpg to the repo.</p>
+<script>
+fetch('index.html?'+Date.now()).then(r=>r.text()).then(t=>{
+  const m=t.match(/data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)/);
+  if(!m) throw new Error('No embedded photo found. The new index.html may already be live.');
+  const bin=atob(m[1]), u8=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([u8],{type:'image/jpeg'}));
+  document.getElementById('p').src=url; document.getElementById('p').style.display='block';
+  const d=document.getElementById('d'); d.href=url; d.style.display='block';
+  document.getElementById('s').textContent='Found it. Tap the button to save the photo.';
+}).catch(e=>{ document.getElementById('s').textContent='⚠️ '+e.message; });
+</script>
+</body></html>
