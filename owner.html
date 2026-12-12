@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>Liwliwa Beach House — Owner</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--ocean:#12718f;--deep:#0a4c60;--pale:#e6f2f5;--green:#2f9e5b;--gbg:#e5f5eb;--amber:#b3781f;--abg:#faf1e2;--red:#c1504b;--rbg:#f8e9e8;--sand:#a8703f;--ink:#12232b;--mid:#54666f;--soft:#8b98a1;--ground:#f5f8f9;--border:#e3e9eb}
+body{font-family:Inter,system-ui,sans-serif;background:var(--ground);color:var(--ink);min-height:100vh}
+h1,h2,.big,.sheet-title{font-family:Manrope,system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer}
+#app{max-width:440px;margin:0 auto;padding-bottom:90px}
+.hero{background:linear-gradient(160deg,#083544,var(--deep) 48%,var(--ocean));padding:46px 20px 20px;border-radius:0 0 26px 26px;color:#fff}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.eyebrow{font-size:11px;font-weight:700;opacity:.6;letter-spacing:1.4px;text-transform:uppercase}
+.big{font-size:21px;font-weight:800}
+.ib{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:12px;width:38px;height:38px;color:#fff;font-size:16px}
+.ucards{display:flex;gap:10px}
+.ucard{flex:1;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:12px 14px}
+.ucard small{font-size:11px;font-weight:700;opacity:.65;text-transform:uppercase}
+.ucard b{display:block;font-family:Manrope;font-size:14.5px;margin-top:2px}
+.ucard span{font-size:11px;opacity:.6}
+.sec{padding:16px 16px 0}
+.stitle{font-size:12px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:14px;text-align:left}
+.kpi.full{grid-column:1/-1;background:linear-gradient(135deg,var(--deep),var(--ocean));border:none;color:#fff}
+.kpi b{display:block;font-family:Manrope;font-size:21px}
+.kpi span{font-size:11px;font-weight:700;color:var(--soft)}.kpi.full span{color:rgba(255,255,255,.75)}
+.card{background:#fff;border:1.5px solid var(--border);border-left:4px solid var(--amber);border-radius:14px;padding:14px;margin-bottom:10px}
+.card.dp{border-left-color:var(--sand)}.card.plain{border-left-color:var(--border)}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.g{font-size:15px;font-weight:800}.meta{font-size:12px;color:var(--mid);margin-top:3px;line-height:1.5}
+.badge{font-size:10px;font-weight:800;padding:4px 9px;border-radius:20px;white-space:nowrap;text-transform:uppercase}
+.acts{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;padding:11px 6px;border-radius:11px;border:none;font-size:13px;font-weight:700;background:linear-gradient(135deg,var(--ocean),var(--deep));color:#fff}
+.btn.ok{background:linear-gradient(135deg,var(--green),#227a44)}
+.btn.o{background:#fff;color:var(--ink);border:1.5px solid var(--border)}
+.btn.bad{background:#fff;color:var(--red);border:1.5px solid #e3bcb9}
+.btn.full{width:100%;padding:14px;font-size:15px;margin-bottom:8px}
+.chips{display:flex;gap:6px;padding:12px 16px 0;overflow-x:auto}
+.chip{flex-shrink:0;padding:7px 14px;border-radius:20px;font-size:12.5px;font-weight:700;border:1.5px solid var(--border);background:#fff;color:var(--soft)}
+.chip.sel{background:var(--ocean);border-color:var(--ocean);color:#fff}
+.search{margin:12px 16px 0;width:calc(100% - 32px);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;font-size:14px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:rgba(255,255,255,.97);border-top:1px solid var(--border);display:flex;padding:7px 0 18px;z-index:50}
+nav button{flex:1;border:none;background:none;font-size:10px;font-weight:700;color:var(--soft);display:flex;flex-direction:column;gap:3px;align-items:center;padding:6px 0}
+nav button i{font-style:normal;font-size:20px;opacity:.55}nav button.on{color:var(--ocean)}nav button.on i{opacity:1}
+.fab{position:fixed;bottom:92px;right:max(18px,calc(50% - 202px));width:56px;height:56px;border-radius:17px;border:none;background:linear-gradient(135deg,var(--ocean),var(--deep));color:#fff;font-size:26px;box-shadow:0 8px 20px rgba(10,76,96,.4);z-index:40}
+.ov{position:fixed;inset:0;background:rgba(10,25,30,.5);z-index:100;display:flex;align-items:flex-end;justify-content:center}.hidden{display:none!important}
+.sheet{background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:440px;padding:14px 22px 30px;max-height:90vh;overflow-y:auto}
+.sheet-title{font-size:19px;font-weight:800;text-align:center;margin-bottom:14px}
+.lbl{font-size:12px;font-weight:700;color:var(--soft);margin-bottom:6px}
+.in{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:12px;background:#fbfcfc;font-family:inherit}
+.two{display:flex;gap:10px}.two>div{flex:1;min-width:0}
+.box{background:var(--ground);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13px;line-height:1.7}
+.msg{white-space:pre-wrap;background:var(--ground);border:1.5px solid var(--border);border-radius:12px;padding:12px;font-size:13px;line-height:1.6;margin-bottom:12px}
+.pay{display:flex;justify-content:space-between;background:#fff;border:1px solid var(--border);border-radius:11px;padding:10px 12px;margin-bottom:8px;font-size:13px}
+.pay b{color:var(--green)}.link{background:none;border:none;color:var(--red);font-size:11px;font-weight:700}
+.empty{text-align:center;color:var(--soft);padding:30px 20px;font-size:14px}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:13.5px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}.toast.show{opacity:1}
+#login{max-width:400px;margin:0 auto;padding:90px 24px}
+#login h1{font-size:26px;margin-bottom:6px}#login p{color:var(--mid);font-size:14px;margin-bottom:24px}
+.cell{border:1.5px solid var(--border);border-radius:10px;background:#fff;min-height:52px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;font-size:12.5px}.cell small{font-size:8.5px;color:var(--mid);max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 12px}.mnav{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 8px;font-family:Manrope;font-weight:800}.mnav button{width:36px;height:36px;border-radius:11px;border:1.5px solid var(--border);background:#fff;font-size:19px;color:var(--ocean)}.rrow{display:flex;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border);font-size:14px}
+.err{color:var(--red);font-size:13px;font-weight:600;margin-bottom:10px;min-height:18px}
+</style></head>
+<body>
+
+<div id="login">
+  <h1>Liwliwa Beach House</h1><p>Owner sign-in</p>
+  <div class="lbl">Email</div><input class="in" id="em" type="email" autocomplete="username"/>
+  <div class="lbl">Password</div><input class="in" id="pw" type="password" autocomplete="current-password"/>
+  <div class="err" id="lerr"></div>
+  <div class="err" id="fatal" style="background:#f8e9e8;padding:10px;border-radius:10px;display:none"></div>
+  <button class="btn full" onclick="doLogin()">Sign in</button>
+</div>
+
+<div id="app" class="hidden">
+  <div id="view"></div>
+  <button class="fab" id="fab" onclick="addForm()">＋</button>
+  <nav>
+    <button id="n-home" onclick="go('home')"><i>🏠</i>Home</button>
+    <button id="n-list" onclick="go('list')"><i>📅</i>Bookings</button>
+    <button id="n-pay" onclick="go('pay')"><i>💰</i>Payments</button>
+    <button id="n-rep" onclick="go('rep')"><i>📊</i>Reports</button>
+    <button id="n-set" onclick="go('set')"><i>⚙️</i>Settings</button>
+  </nav>
+</div>
+
+<div class="ov hidden" id="ov" onclick="closeSheet()"><div class="sheet" id="sheet" onclick="event.stopPropagation()"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+window.__ownerLoaded=false;
+function showFatal(m){var f=document.getElementById('fatal');if(f){f.style.display='block';f.innerHTML=m}}
+window.addEventListener('error',function(e){showFatal('Page error: '+(e.message||e)+'<br>Make sure firebase-config.js and this file are both uploaded in the same folder.')});
+window.addEventListener('unhandledrejection',function(e){showFatal('Error: '+((e.reason&&e.reason.message)||e.reason))});
+setTimeout(function(){if(!window.__ownerLoaded)showFatal('The app could not start. Most likely <b>firebase-config.js</b> is missing from the repo (upload it next to owner.html) or the file has an error. Open the page in Chrome with internet on and try again.')},4000);
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, getDoc, getDocs, setDoc, query, where, writeBatch, serverTimestamp, Timestamp, deleteField }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+window.__ownerLoaded=true;
+if(String(firebaseConfig.apiKey).startsWith("PASTE")){showFatal("firebase-config.js still has the PASTE_… placeholders. Replace them with your Firebase values (see SETUP-FIREBASE.md, step 4), upload it, and reload.")}
+
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const U={a:'Unit A',b:'Unit B'};
+const ST={pending:['🟡 Pending','#b3781f','#faf1e2'],dp_requested:['🟠 Awaiting DP','#a8703f','#f4ece1'],confirmed:['🔵 Confirmed','#12718f','#e6f2f5'],checked_in:['🔑 Checked in','#0e7490','#cffafe'],checked_out:['⚫ Checked out','#54666f','#eef2f3'],cancelled:['🔴 Cancelled','#c1504b','#f8e9e8'],expired:['⚪ Expired','#8b98a1','#f5f8f9']};
+const ACTIVE=['pending','dp_requested','confirmed','checked_in'];
+let B=[], tab='home', fUnit='all', fText='', fStat='all', RATES={weekday:2500,weekend:3500,holiday:4500,holidays:['2026-12-25','2026-01-01','2026-04-09','2026-06-12','2026-11-01','2026-11-30']}, POLICY='Down payments are non-refundable once received. Full refund if cancelled at least 7 days before check-in; 50% refund within 3-6 days; no refund within 48 hours of check-in.', BANK={name:'Liwliwa Beach House',number:'09XXXXXXXXX'}, unsubs=[];
+
+const k=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const TK=k(new Date());
+const addDays=(key,n)=>{const d=new Date(key+'T00:00:00');d.setDate(d.getDate()+n);return k(d)};
+const nb=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
+const nightKeys=(ci,co)=>Array.from({length:Math.max(nb(ci,co),0)},(_,i)=>addDays(ci,i));
+const M=n=>'₱'+Math.round(n||0).toLocaleString();
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const stage=b=>b.stage||b.status||'pending';
+const total=b=>b.total!=null?(Number(b.total)||0):priceFor(b.checkin,b.checkout);   // guest estimates are ignored; priced from YOUR rates
+const recv=b=>(b.paymentLog||[]).reduce((s,p)=>s+(+p.amount||0),0);
+const bal=b=>Math.max(total(b)-recv(b),0);
+const dueMs=b=>b.dpDue&&b.dpDue.toMillis?b.dpDue.toMillis():0;
+const byId=id=>B.find(b=>b.id===id);
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)};
+const err=e=>{console.error(e);toast('⚠️ Not saved: '+(e.code==='permission-denied'?'permission denied':e.message||e))};
+window.closeSheet=()=>$('ov').classList.add('hidden');
+const sheet=h=>{$('sheet').innerHTML='<div style="width:38px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px"></div>'+h;$('ov').classList.remove('hidden')};
+
+/* ---------- rates ---------- */
+const rateFor=key=>{if((RATES.holidays||[]).includes(key))return RATES.holiday;const d=new Date(key+'T00:00:00').getDay();return d===5||d===6?RATES.weekend:RATES.weekday};
+const priceFor=(ci,co)=>nightKeys(ci,co).reduce((s,x)=>s+rateFor(x),0);
+
+/* ---------- auth ---------- */
+window.doLogin=async()=>{
+  $('lerr').textContent='';
+  try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value)}
+  catch(e){$('lerr').textContent='Wrong email or password.'}
+};
+window.logout=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{
+  unsubs.forEach(f=>f());unsubs=[];
+  if(!u||u.isAnonymous){$('app').classList.add('hidden');$('login').classList.remove('hidden');return}
+  $('login').classList.add('hidden');$('app').classList.remove('hidden');
+  unsubs.push(onSnapshot(collection(db,'bookings'),s=>{B=s.docs.map(d=>({id:d.id,...d.data()}));render();sweep()},e=>toast('⚠️ Cannot load bookings (check rules/emails)')));
+  getDoc(doc(db,'settings','rates')).then(s=>{if(s.exists())Object.assign(RATES,s.data())});
+  getDoc(doc(db,'settings','bank')).then(s=>{if(s.exists())Object.assign(BANK,s.data())});
+  getDoc(doc(db,'settings','policy')).then(s=>{if(s.exists()&&s.data().text)POLICY=s.data().text});
+});
+setInterval(()=>{if(auth.currentUser&&!auth.currentUser.isAnonymous){sweep();if(tab==='home')render()}},60000);
+
+/* ---------- unpaid holds expire ---------- */
+let sweeping=false;
+async function sweep(){
+  if(sweeping)return;
+  const exp=B.filter(b=>stage(b)==='dp_requested'&&dueMs(b)&&dueMs(b)<Date.now());
+  if(!exp.length)return;
+  sweeping=true;
+  try{for(const b of exp){
+    const w=writeBatch(db);
+    w.update(doc(db,'bookings',b.id),{stage:'expired',expiredAt:serverTimestamp()});
+    nightKeys(b.checkin,b.checkout).forEach(x=>w.delete(doc(db,'availability',`${b.unit}_${x}`)));
+    await w.commit();
+  }}catch(e){console.error(e)}
+  sweeping=false;
+}
+
+/* ---------- navigation ---------- */
+window.go=t=>{tab=t;['home','list','pay','rep','set'].forEach(x=>$('n-'+x).classList.toggle('on',x===t));$('fab').classList.toggle('hidden',t==='set'||t==='pay'||t==='rep');render();scrollTo(0,0)};
+function render(){({home:rHome,list:rList,pay:rPay,rep:rRep,set:rSet})[tab]()}
+const badge=s=>{const c=ST[s]||ST.pending;return `<span class="badge" style="color:${c[1]};background:${c[2]}">${c[0]}</span>`};
+const line=b=>`${U[b.unit]||b.unit} · ${b.checkin} → ${b.checkout} · ${b.nights||nb(b.checkin,b.checkout)}n · ${b.pax||1} pax${b.contact?' · '+esc(b.contact):''}`;
+
+/* ---------- home ---------- */
+function rHome(){
+  const act=B.filter(b=>ACTIVE.includes(stage(b)));
+  const cur=u=>act.find(b=>b.unit===u&&['confirmed','checked_in'].includes(stage(b))&&b.checkin<=TK&&b.checkout>TK);
+  const uc=u=>{const c=cur(u);return `<div class="ucard"><small>${U[u]}</small><b>${c?'Occupied':'Available'}</b><span>${c?esc((c.guest||'').split(' ')[0])+' · out '+c.checkout:'Ready to book'}</span></div>`};
+  const live=act.filter(b=>['confirmed','checked_in'].includes(stage(b)));
+  const ins=live.filter(b=>b.checkin===TK).length, outs=live.filter(b=>b.checkout===TK).length;
+  const d=new Date(), dm=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(), ms=k(new Date(d.getFullYear(),d.getMonth(),1)), me=addDays(ms,dm);
+  let nights=0,rev=0;
+  live.forEach(b=>{nightKeys(b.checkin,b.checkout).forEach(x=>{if(x>=ms&&x<me)nights++});if(b.checkin>=ms&&b.checkin<me)rev+=total(b)});
+  const pendAmt=act.filter(b=>stage(b)!=='pending').reduce((s,b)=>s+bal(b),0);
+  const rq=B.filter(b=>['pending','dp_requested'].includes(stage(b))).sort((a,b)=>a.checkin<b.checkin?-1:1);
+  $('view').innerHTML=`<div class="hero"><div class="hero-top"><div><div class="eyebrow">Liwliwa Beach House</div><div class="big">${d.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</div></div><button class="ib" onclick="logout()" title="Sign out">⎋</button></div><div class="ucards">${uc('a')}${uc('b')}</div></div>
+  <div class="sec"><div class="kpis">
+   <button class="kpi" onclick="dayList('in')"><b>${ins}</b><span>Today's check-ins ›</span></button><button class="kpi" onclick="dayList('out')"><b>${outs}</b><span>Today's check-outs ›</span></button>
+   <div class="kpi"><b style="color:var(--amber)">${M(pendAmt)}</b><span>Pending payments</span></div><div class="kpi"><b>${Math.round(nights/(dm*2)*100)}%</b><span>Occupancy</span></div>
+   <div class="kpi"><b>${B.filter(b=>stage(b)==='dp_requested').length}</b><span>Awaiting down payment</span></div><div class="kpi"><b>${B.filter(b=>stage(b)==='expired'&&b.expiredAt&&b.expiredAt.toMillis&&k(new Date(b.expiredAt.toMillis()))===TK).length}</b><span>Expired today</span></div>
+   <div class="kpi full"><b>${M(rev)}</b><span>Monthly revenue (bookings starting this month)</span></div></div></div>
+  <div class="sec"><div class="stitle">Review queue</div>${rq.length?rq.map(reqCard).join(''):'<div class="empty">No requests waiting 🎉</div>'}</div>`;
+}
+function reqCard(b){
+  const dp=stage(b)==='dp_requested';
+  let extra='';
+  if(dp&&dueMs(b)){const ms=dueMs(b)-Date.now(),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);extra=`<div class="box" style="margin:10px 0 0">Pay by <b>${new Date(dueMs(b)).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</b> · <b style="color:${ms<36e5?'var(--red)':'var(--amber)'}">${ms>0?h+'h '+m+'m left':'expired'}</b></div>`}
+  return `<div class="card ${dp?'dp':''}"><div class="row"><div><div class="g">${esc(b.guest)}</div><div class="meta">${line(b)}</div></div>${badge(stage(b))}</div>
+  <div class="meta" style="color:var(--deep);font-weight:700;margin-top:8px">Total ${M(total(b))}${dp?' · DP '+M(b.dpAmount):''}</div>${extra}
+  ${b.note?`<div class="meta">“${esc(b.note)}”</div>`:''}
+  <div class="acts">${dp?`<button class="btn ok" onclick="payForm('${b.id}',${b.dpAmount||0})">✅ Mark DP paid</button>`:`<button class="btn" onclick="dpForm('${b.id}')">📲 Send DP request</button>`}<button class="btn bad" onclick="cancelB('${b.id}')">❌ Reject</button></div>
+  <button class="link" style="color:var(--ocean);margin-top:8px" onclick="detail('${b.id}')">Details</button></div>`;
+}
+
+/* ---------- bookings list ---------- */
+function rListBase(){
+  const chips=[['all','All'],['a','Unit A'],['b','Unit B']].map(([v,l])=>`<button class="chip ${fUnit===v?'sel':''}" onclick="fUnit_('${v}')">${l}</button>`).join('');
+  let rows=B.filter(matchB).sort((a,b)=>a.checkin<b.checkin?1:-1);
+  $('view').innerHTML=`<div class="hero"><div class="big">Bookings</div><div class="eyebrow" style="margin-top:2px">Newest first</div></div>${viewToggle()}<div class="chips">${chips}</div>
+  <div class="chips" style="padding-top:8px">${[['all','All'],['reserved','Reserved'],['occupied','Checked in'],['unpaid','Unpaid'],['partial','Partial'],['closed','Closed']].map(([v,l])=>`<button class="chip ${fStat===v?'sel':''}" onclick="fStat_('${v}')">${l}</button>`).join('')}</div>
+  <input class="search" placeholder="Search guest name…" value="${esc(fText)}" oninput="fText_(this.value)"/>
+  <div class="sec" id="lst">${listHtml(rows)}</div>`;
+}
+const payState=b=>recv(b)<=0?'unpaid':recv(b)>=total(b)?'paid':'partial';
+const matchB=b=>(fUnit==='all'||b.unit===fUnit)&&(!fText||(b.guest||'').toLowerCase().includes(fText))&&(fStat==='all'||(fStat==='reserved'&&['pending','dp_requested','confirmed'].includes(stage(b)))||(fStat==='occupied'&&stage(b)==='checked_in')||(fStat==='unpaid'&&ACTIVE.includes(stage(b))&&payState(b)==='unpaid')||(fStat==='partial'&&ACTIVE.includes(stage(b))&&payState(b)==='partial')||(fStat==='closed'&&['checked_out','cancelled','expired'].includes(stage(b))));
+window.fStat_=v=>{fStat=v;rList()};
+const listHtml=rows=>rows.length?rows.map(b=>`<div class="card plain" onclick="detail('${b.id}')"><div class="row"><div><div class="g">${esc(b.guest)}</div><div class="meta">${line(b)}</div></div>${badge(stage(b))}</div><div class="meta" style="margin-top:6px;font-weight:700">${M(total(b))} · paid ${M(recv(b))}${bal(b)>0&&ACTIVE.includes(stage(b))?' · <span style="color:var(--red)">bal '+M(bal(b))+'</span>':''}</div></div>`).join(''):'<div class="empty">No bookings found</div>';
+window.fUnit_=v=>{fUnit=v;rList()};
+window.fText_=v=>{fText=v.toLowerCase().trim();const rows=B.filter(matchB).sort((a,b)=>a.checkin<b.checkin?1:-1);$('lst').innerHTML=listHtml(rows)};
+
+/* ---------- detail ---------- */
+window.detail=id=>{
+  const b=byId(id);if(!b)return;const s=stage(b);
+  const log=(b.paymentLog||[]).map((p,i)=>`<div class="pay"><div><b style="color:var(--ink)">${esc(p.method)}</b><div class="meta">${esc(p.reference||'')} ${esc(p.date||'')}</div></div><div style="text-align:right"><b>${M(p.amount)}</b><br><button class="link" onclick="delPay('${id}',${i})">Remove</button></div></div>`).join('')||'<div class="meta">No payments yet</div>';
+  const a=[];
+  if(['pending','dp_requested'].includes(s))a.push(`<button class="btn" onclick="dpForm('${id}')">📲 ${s==='pending'?'Send':'Resend'} DP request</button>`);
+  if(['pending','dp_requested','confirmed','checked_in'].includes(s))a.push(`<button class="btn ok" onclick="payForm('${id}',0)">💰 Add payment</button>`);
+  if(s==='confirmed')a.push(`<button class="btn o" onclick="setStage('${id}','checked_in')">🔑 Check in</button>`);
+  if(s==='checked_in')a.push(`<button class="btn o" onclick="checkOut('${id}')">🛫 Check out</button>`);
+  a.push(`<button class="btn o" onclick="msgFor('${id}')">💬 Message</button>`,`<button class="btn o" onclick="receiptFor('${id}')">🧾 Receipt</button>`);
+  if(['expired','cancelled'].includes(s))a.push(`<button class="btn o" onclick="reopen('${id}')">♻️ Reactivate</button>`);
+  if(ACTIVE.includes(s))a.push(`<button class="btn o" onclick="datesForm('${id}')">📆 Change dates</button>`);
+  if(ACTIVE.includes(s))a.push(`<button class="btn bad" onclick="cancelB('${id}')">Cancel booking</button>`);
+  sheet(`<div class="sheet-title">${esc(b.guest)}</div><div style="text-align:center;margin-bottom:12px">${badge(s)}</div>
+  <div class="box">${line(b)}<br>Total <b>${M(total(b))}</b> · Received <b>${M(recv(b))}</b> · Balance <b>${M(bal(b))}</b>${b.note?'<br>Note: '+esc(b.note):''}</div>
+  <div class="stitle">Payments</div>${log}<div class="acts" style="flex-wrap:wrap;margin:14px 0">${a.join('')}</div>
+  <button class="btn bad full" onclick="delB('${id}')">🗑 Delete record</button><button class="btn o full" onclick="closeSheet()">Close</button>`);
+};
+
+/* ---------- stage changes (keep availability in step) ---------- */
+const nightsOf=b=>nightKeys(b.checkin,b.checkout).map(x=>doc(db,'availability',`${b.unit}_${x}`));
+window.setStage=async(id,s)=>{try{await writeBatch(db).update(doc(db,'bookings',id),{stage:s}).commit();closeSheet();toast('Saved')}catch(e){err(e)}};
+window.checkOut=async id=>{const b=byId(id);if(bal(b)>0&&!confirm(`Balance of ${M(bal(b))} is still unpaid. Check out anyway?`))return;setStage(id,'checked_out')};
+window.cancelB=async id=>{
+  const b=byId(id);if(!confirm(`Cancel ${b.guest}'s booking and free the dates?`))return;
+  try{const w=writeBatch(db);w.update(doc(db,'bookings',id),{stage:'cancelled'});nightsOf(b).forEach(r=>w.delete(r));await w.commit();closeSheet();toast('Cancelled · dates freed')}catch(e){err(e)}
+};
+window.delB=async id=>{
+  const b=byId(id);if(!confirm(`Permanently delete ${b.guest}'s record? This cannot be undone.`))return;
+  try{const w=writeBatch(db);w.delete(doc(db,'bookings',id));if(ACTIVE.includes(stage(b)))nightsOf(b).forEach(r=>w.delete(r));await w.commit();closeSheet();toast('Deleted')}catch(e){err(e)}
+};
+
+/* ---------- down payment request ---------- */
+let dpHours=12;
+window.dpForm=id=>{
+  const b=byId(id);dpHours=12;const dp=Math.round(total(b)*.5);
+  sheet(`<div class="sheet-title">Send down payment request</div><div class="box"><b>${esc(b.guest)}</b> · ${line(b)}<br>Total <b>${M(total(b))}</b> · 50% DP <b>${M(dp)}</b></div>
+  <div class="lbl">Down payment amount (₱)</div><input class="in" id="dpAmt" type="number" value="${dp}"/>
+  <div class="lbl">Payment due within</div><div class="acts" style="margin:0 0 14px"><button class="btn" id="h12" onclick="pickH(12)">12 hours</button><button class="btn o" id="h24" onclick="pickH(24)">24 hours</button></div>
+  <button class="btn full" onclick="sendDP('${id}')">📲 Send DP request</button><button class="btn o full" onclick="closeSheet()">Cancel</button>`);
+};
+window.pickH=h=>{dpHours=h;$('h12').className='btn'+(h===12?'':' o');$('h24').className='btn'+(h===24?'':' o')};
+window.sendDP=async id=>{
+  const b=byId(id),amt=Math.round(+$('dpAmt').value||0);if(amt<=0)return toast('Enter the DP amount');
+  const due=Timestamp.fromMillis(Date.now()+dpHours*36e5);
+  try{
+    const w=writeBatch(db);
+    w.update(doc(db,'bookings',id),{stage:'dp_requested',dpAmount:amt,dpDue:due,total:total(b)});
+    nightsOf(b).forEach(r=>w.update(r,{holdUntil:due}));   // guest calendar frees these nights if the deadline passes
+    await w.commit();
+    const text=`Hi ${b.guest}!\nYour requested dates are available.\nTo secure your reservation, please send a 50% down payment of ${M(amt)} within ${dpHours} hours.\n\nGCash Name: ${BANK.name}\nGCash Number: ${BANK.number}\n\nKindly send your payment screenshot or reference number after payment.`;
+    showMsg('Message ready',text);
+  }catch(e){err(e)}
+};
+window.copyMsg=async()=>{const t=$('mtext').textContent;try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){const r=document.createRange();r.selectNodeContents($('mtext'));getSelection().removeAllRanges();getSelection().addRange(r);toast('Text selected — tap Copy')}};
+
+
+
+/* ---------- messages, receipt, reactivate ---------- */
+const PM={gcash:'GCash',cash:'Cash',bank:'Bank transfer',bank_transfer:'Bank transfer',other:'Other'};
+window.showMsg=(title,text)=>sheet(`<div class="sheet-title">${esc(title)}</div><div class="meta" style="text-align:center;margin-bottom:12px">Copy and send via Messenger or SMS</div><div class="msg" id="mtext">${esc(text)}</div><button class="btn full" onclick="copyMsg()">📋 Copy</button><button class="btn o full" onclick="closeSheet()">Done</button>`);
+window.msgFor=id=>{
+  const b=byId(id),s=stage(b),g=b.guest||'Guest';
+  if(s==='pending')return showMsg('Request received','Thank you for choosing Liwliwa Beach House!\nWe have received your booking request and will review your requested dates shortly.');
+  if(s==='dp_requested'){const h=Math.max(Math.ceil((dueMs(b)-Date.now())/36e5),1);return showMsg('DP reminder',`Hi ${g}!\nYour requested dates are available.\nTo secure your reservation, please send a 50% down payment of ${M(b.dpAmount)} within ${h} hour${h>1?'s':''}.\n\nGCash Name: ${BANK.name}\nGCash Number: ${BANK.number}\n\nKindly send your payment screenshot or reference number after payment.`)}
+  if(s==='expired')return showMsg('Request expired','Your reservation request has expired because payment was not received within the allotted period.\nThe requested dates have now been released and are available for booking again.');
+  if(['confirmed','checked_in','checked_out'].includes(s))return showMsg('Reservation confirmed','🎉 Your reservation is confirmed!\nWe have received your payment.\nWe look forward to welcoming you to Liwliwa Beach House.');
+  toast('No message for this stage');
+};
+window.receiptFor=id=>{
+  const b=byId(id),log=b.paymentLog||[];
+  const hist=log.length?log.map(p=>`- ${PM[p.method]||p.method}${p.reference?' (Ref: '+p.reference+')':''} — ${M(p.amount)} — ${p.date||''}`).join('\n'):'No payments recorded yet';
+  showMsg('Receipt',`LIWLIWA BEACH HOUSE — RECEIPT\nGuest: ${b.guest}\nUnit: ${U[b.unit]}\nDates: ${b.checkin} to ${b.checkout} (${b.nights} night${b.nights>1?'s':''})\nGuests: ${b.pax||1}\n\nTotal: ${M(total(b))}\nPaid: ${M(recv(b))}\nBalance: ${M(bal(b))}\n\nPayment History:\n${hist}\n\nStatus: ${(ST[stage(b)]||ST.pending)[0]}`);
+};
+window.reopen=async id=>{
+  const b=byId(id);
+  try{
+    const snap=await getDocs(query(collection(db,'availability'),where('date','>=',b.checkin),where('date','<',b.checkout)));
+    if(snap.docs.map(d=>d.data()).some(v=>v.unit===b.unit&&v.bookingId!==id&&!(v.holdUntil&&v.holdUntil.toMillis()<Date.now())))return toast('Those dates are taken now');
+    const w=writeBatch(db);
+    w.update(doc(db,'bookings',id),{stage:'pending',status:'pending',expiredAt:deleteField(),dpAmount:deleteField(),dpDue:deleteField()});
+    nightKeys(b.checkin,b.checkout).forEach(x=>w.set(doc(db,'availability',`${b.unit}_${x}`),{unit:b.unit,date:x,checkout:b.checkout,bookingId:id}));
+    await w.commit();closeSheet();toast('Reactivated as pending');
+  }catch(e){err(e)}
+};
+window.dayList=t=>{
+  const rows=B.filter(b=>['confirmed','checked_in'].includes(stage(b))&&(t==='in'?b.checkin:b.checkout)===TK);
+  sheet(`<div class="sheet-title">${t==='in'?"Today's check-ins":"Today's check-outs"}</div>${rows.map(b=>`<div class="card plain" onclick="detail('${b.id}')"><div class="g">${esc(b.guest)}</div><div class="meta">${line(b)}</div></div>`).join('')||'<div class="empty">None today</div>'}<button class="btn o full" onclick="closeSheet()">Close</button>`);
+};
+
+/* ---------- calendar view ---------- */
+let lview='list', cmo=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const viewToggle=()=>`<div class="chips" style="padding-top:12px"><button class="chip ${lview==='list'?'sel':''}" onclick="setView('list')">📋 List</button><button class="chip ${lview==='cal'?'sel':''}" onclick="setView('cal')">📅 Calendar</button></div>`;
+window.setView=v=>{lview=v;rList()};
+function rList(){lview==='cal'?rCal():rListBase()}
+window.calGo=d=>{cmo=new Date(cmo.getFullYear(),cmo.getMonth()+d,1);rCal()};
+function rCal(){
+  const u=fUnit==='b'?'b':'a',y=cmo.getFullYear(),m=cmo.getMonth(),days=new Date(y,m+1,0).getDate(),first=new Date(y,m,1).getDay();
+  const map={};B.filter(b=>b.unit===u&&ACTIVE.includes(stage(b))).forEach(b=>nightKeys(b.checkin,b.checkout).forEach(x=>map[x]=b));
+  let cells='<div></div>'.repeat(first);
+  for(let d=1;d<=days;d++){
+    const key=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,b=map[key],c=b&&ST[stage(b)];
+    cells+=`<button class="cell" style="${c?`background:${c[2]};border-color:${c[1]}`:''}" onclick="${b?`detail('${b.id}')`:`addFormOn('${u}','${key}')`}"><b>${d}</b><small>${b?esc((b.guest||'').split(' ')[0]):''}</small></button>`;
+  }
+  const chips=[['a','Unit A'],['b','Unit B']].map(([v,l])=>`<button class="chip ${u===v?'sel':''}" onclick="fUnit_('${v}')">${l}</button>`).join('');
+  const key=Object.keys(ST).filter(x=>['pending','dp_requested','confirmed','checked_in'].includes(x)).map(x=>`<span style="color:${ST[x][1]};font-size:10px;font-weight:700">${ST[x][0]}</span>`).join(' &nbsp; ');
+  $('view').innerHTML=`<div class="hero"><div class="big">Bookings</div><div class="eyebrow" style="margin-top:2px">Tap a booking to open it, an empty day to add one</div></div>${viewToggle()}<div class="chips">${chips}</div>
+  <div class="mnav"><button onclick="calGo(-1)">‹</button><span>${cmo.toLocaleDateString('en-PH',{month:'long',year:'numeric'})}</span><button onclick="calGo(1)">›</button></div>
+  <div class="cgrid" style="margin-bottom:6px">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div style="text-align:center;font-size:10px;font-weight:700;color:var(--soft)">${x}</div>`).join('')}</div>
+  <div class="cgrid">${cells}</div><div style="text-align:center;padding:12px">${key}</div>`;
+}
+window.addFormOn=(u,key)=>{addForm();pickU(u);$('aI').value=key;$('aO').value=addDays(key,1);addCalc()};
+
+/* ---------- change dates ---------- */
+window.datesForm=id=>{
+  const b=byId(id);
+  sheet(`<div class="sheet-title">Change dates</div><div class="box"><b>${esc(b.guest)}</b> · ${line(b)}</div>
+  <div class="two"><div><div class="lbl">New check-in</div><input class="in" id="eI" type="date" value="${b.checkin}" onchange="edCalc()"/></div><div><div class="lbl">New check-out</div><input class="in" id="eO" type="date" value="${b.checkout}" onchange="edCalc()"/></div></div>
+  <div class="lbl">Total (₱) — recalculated from current rates, edit if needed</div><input class="in" id="eT" type="number" value="${total(b)}"/>
+  <div class="err" id="eErr"></div><button class="btn full" id="eSave" onclick="saveDates('${id}')">Save new dates</button><button class="btn o full" onclick="closeSheet()">Cancel</button>`);
+};
+window.edCalc=()=>{const i=$('eI').value,o=$('eO').value;if(i&&o&&nb(i,o)>=1)$('eT').value=priceFor(i,o)};
+window.saveDates=async id=>{
+  const b=byId(id),ci=$('eI').value,co=$('eO').value,n=nb(ci,co),fail=m=>{$('eErr').textContent=m};
+  if(!ci||!co||n<1)return fail('Check-out must be after check-in.');if(n>30)return fail('Maximum 30 nights.');
+  $('eSave').disabled=true;fail('');
+  try{
+    const snap=await getDocs(query(collection(db,'availability'),where('date','>=',ci),where('date','<',co)));
+    const clash=snap.docs.map(d=>d.data()).filter(v=>v.unit===b.unit&&v.bookingId!==id&&!(v.holdUntil&&v.holdUntil.toMillis()<Date.now()));
+    if(clash.length){$('eSave').disabled=false;return fail('Those dates overlap another booking or request.')}
+    const w=writeBatch(db),nw=nightKeys(ci,co);
+    nightKeys(b.checkin,b.checkout).filter(x=>!nw.includes(x)).forEach(x=>w.delete(doc(db,'availability',`${b.unit}_${x}`)));
+    nw.forEach(x=>{const d={unit:b.unit,date:x,checkout:co,bookingId:id};if(stage(b)==='dp_requested'&&b.dpDue)d.holdUntil=b.dpDue;w.set(doc(db,'availability',`${b.unit}_${x}`),d)});
+    w.update(doc(db,'bookings',id),{checkin:ci,checkout:co,nights:n,total:+$('eT').value||0});
+    await w.commit();closeSheet();toast('Dates updated');
+  }catch(e){$('eSave').disabled=false;fail('Not saved: '+(e.code==='permission-denied'?'permission denied':e.message))}
+};
+
+/* ---------- reports ---------- */
+let rmo=new Date(cmo), rUnit='all';
+window.repGo=d=>{rmo=new Date(rmo.getFullYear(),rmo.getMonth()+d,1);rRep()};
+window.repUnit=u=>{rUnit=u;rRep()};
+function rRep(){
+  const y=rmo.getFullYear(),m=rmo.getMonth(),dm=new Date(y,m+1,0).getDate(),ms=k(new Date(y,m,1)),me=addDays(ms,dm);
+  const units=rUnit==='all'?['a','b']:[rUnit];
+  const bs=B.filter(b=>units.includes(b.unit)&&['confirmed','checked_in','checked_out'].includes(stage(b)));
+  let nights=0;bs.forEach(b=>nightKeys(b.checkin,b.checkout).forEach(x=>{if(x>=ms&&x<me)nights++}));
+  const mb=bs.filter(b=>b.checkin>=ms&&b.checkin<me);
+  const sum=f=>mb.filter(f).reduce((s,b)=>s+total(b),0);
+  const paid=sum(b=>recv(b)>=total(b)&&total(b)>0),part=sum(b=>recv(b)>0&&recv(b)<total(b)),unp=sum(b=>recv(b)<=0);
+  const tabs=[['a','Unit A'],['b','Unit B'],['all','Both']].map(([v,l])=>`<button class="chip ${rUnit===v?'sel':''}" onclick="repUnit('${v}')">${l}</button>`).join('');
+  $('view').innerHTML=`<div class="hero"><div class="big">Reports</div><div class="eyebrow" style="margin-top:2px">Monthly performance</div></div><div class="chips">${tabs}</div>
+  <div class="mnav"><button onclick="repGo(-1)">‹</button><span>${rmo.toLocaleDateString('en-PH',{month:'long',year:'numeric'})}</span><button onclick="repGo(1)">›</button></div>
+  <div class="sec"><div class="kpis"><div class="kpi"><b>${Math.round(nights/(dm*units.length)*100)}%</b><span>Occupancy</span></div><div class="kpi"><b>${mb.length}</b><span>Bookings starting</span></div>
+  <div class="kpi full"><b>${M(paid+part+unp)}</b><span>Revenue (bookings starting this month)</span></div></div></div>
+  <div class="sec"><div class="stitle">Revenue breakdown</div><div class="card plain" style="padding:0"><div class="rrow"><span>✅ Paid</span><b style="color:var(--green)">${M(paid)}</b></div><div class="rrow"><span>⚠️ Partial</span><b style="color:var(--amber)">${M(part)}</b></div><div class="rrow" style="border:none"><span>❌ Unpaid</span><b style="color:var(--red)">${M(unp)}</b></div></div>
+  <div class="meta">Received so far this month's bookings: <b>${M(mb.reduce((s,b)=>s+recv(b),0))}</b>. Counts confirmed, checked-in and checked-out bookings.</div></div>`;
+}
+
+/* ---------- payments ---------- */
+let payMethod='gcash';
+window.payForm=(id,amt)=>{
+  const b=byId(id);payMethod='gcash';
+  sheet(`<div class="sheet-title">Add payment</div><div class="box"><b>${esc(b.guest)}</b><br>Total ${M(total(b))} · Received ${M(recv(b))} · Balance <b>${M(bal(b))}</b></div>
+  <div class="lbl">Method</div><div class="acts" style="margin:0 0 12px;flex-wrap:wrap">${['gcash:GCash','cash:Cash','bank:Bank','other:Other'].map(x=>{const[v,l]=x.split(':');return `<button class="btn ${v==='gcash'?'':'o'}" data-m="${v}" onclick="pickM('${v}')">${l}</button>`}).join('')}</div>
+  <div class="lbl">Reference no. (optional)</div><input class="in" id="pRef"/>
+  <div class="two"><div><div class="lbl">Amount (₱)</div><input class="in" id="pAmt" type="number" value="${amt||bal(b)||''}"/></div><div><div class="lbl">Date received</div><input class="in" id="pDate" type="date" value="${TK}"/></div></div>
+  <button class="btn full" onclick="savePay('${id}')">💾 Save payment</button><button class="btn o full" onclick="closeSheet()">Cancel</button>`);
+};
+window.pickM=v=>{payMethod=v;document.querySelectorAll('[data-m]').forEach(x=>x.className='btn'+(x.dataset.m===v?'':' o'))};
+async function writePay(id,log){
+  const b=byId(id),got=log.reduce((s,p)=>s+(+p.amount||0),0),t=total(b);
+  const upd={paymentLog:log,paymentStatus:got<=0?'unpaid':got>=t?'paid':'partial'};
+  const w=writeBatch(db);
+  if(stage(b)==='dp_requested'&&b.dpAmount>0&&got>=b.dpAmount){   // DP met → confirm, hold becomes permanent
+    upd.stage='confirmed';nightsOf(b).forEach(r=>w.update(r,{holdUntil:deleteField()}));
+  }
+  w.update(doc(db,'bookings',id),upd);await w.commit();
+}
+window.savePay=async id=>{
+  const amount=+$('pAmt').value;if(!(amount>0))return toast('Enter an amount');
+  try{await writePay(id,[...(byId(id).paymentLog||[]),{method:payMethod,reference:$('pRef').value.trim(),amount,date:$('pDate').value||TK}]);closeSheet();toast('Payment saved')}catch(e){err(e)}
+};
+window.delPay=async(id,i)=>{if(!confirm('Remove this payment?'))return;const log=[...(byId(id).paymentLog||[])];log.splice(i,1);try{await writePay(id,log);closeSheet();toast('Removed')}catch(e){err(e)}};
+function rPay(){
+  const out=B.filter(b=>['confirmed','checked_in','dp_requested'].includes(stage(b))&&bal(b)>0);
+  const hist=B.flatMap(b=>(b.paymentLog||[]).map(p=>({...p,guest:b.guest}))).sort((a,b)=>(a.date<b.date?1:-1)).slice(0,40);
+  $('view').innerHTML=`<div class="hero"><div class="big">Payments</div></div><div class="sec"><div class="stitle">Outstanding balances</div>
+  ${out.map(b=>`<div class="card plain" style="border-left-color:var(--red)"><div class="row"><div><div class="g">${esc(b.guest)}</div><div class="meta">${line(b)}</div><div class="g" style="color:var(--red);font-size:15px;margin-top:4px">${M(bal(b))}</div></div><button class="btn" style="flex:0 0 auto;padding:10px 14px" onclick="payForm('${b.id}',0)">Add</button></div></div>`).join('')||'<div class="empty">All settled ✅</div>'}</div>
+  <div class="sec"><div class="stitle">Recent payments</div>${hist.map(p=>`<div class="pay"><div><b style="color:var(--ink)">${esc(p.guest)}</b><div class="meta">${esc(p.method)} ${esc(p.reference||'')} · ${esc(p.date||'')}</div></div><b>${M(p.amount)}</b></div>`).join('')||'<div class="empty">No payments yet</div>'}</div>`;
+}
+
+/* ---------- add booking ---------- */
+let addUnit='a';
+window.addForm=()=>{
+  addUnit='a';
+  sheet(`<div class="sheet-title">New booking</div>
+  <div class="acts" style="margin:0 0 12px"><button class="btn" id="au-a" onclick="pickU('a')">Unit A</button><button class="btn o" id="au-b" onclick="pickU('b')">Unit B</button></div>
+  <div class="lbl">Guest name *</div><input class="in" id="aG"/><div class="lbl">Contact number</div><input class="in" id="aC" type="tel"/>
+  <div class="two"><div><div class="lbl">Check-in *</div><input class="in" id="aI" type="date" value="${TK}" onchange="addCalc()"/></div><div><div class="lbl">Check-out *</div><input class="in" id="aO" type="date" value="${addDays(TK,1)}" onchange="addCalc()"/></div></div>
+  <div class="two"><div><div class="lbl">Guests</div><input class="in" id="aP" type="number" value="1" min="1"/></div><div><div class="lbl">Total (₱)</div><input class="in" id="aT" type="number"/></div></div>
+  <div class="lbl">Status</div><select class="in" id="aS"><option value="confirmed">Confirmed</option><option value="pending">Pending</option><option value="checked_in">Checked in</option></select>
+  <div class="lbl">Note</div><input class="in" id="aN"/><div class="err" id="aErr"></div>
+  <button class="btn full" id="aSave" onclick="saveAdd()">Save booking</button><button class="btn o full" onclick="closeSheet()">Cancel</button>`);
+  addCalc();
+};
+window.pickU=u=>{addUnit=u;$('au-a').className='btn'+(u==='a'?'':' o');$('au-b').className='btn'+(u==='b'?'':' o')};
+window.addCalc=()=>{const i=$('aI').value,o=$('aO').value;if(i&&o&&nb(i,o)>=1)$('aT').value=priceFor(i,o)};
+window.saveAdd=async()=>{
+  const guest=$('aG').value.trim(),ci=$('aI').value,co=$('aO').value,n=nb(ci,co);
+  const fail=m=>{$('aErr').textContent=m};
+  if(!guest)return fail('Enter the guest name.');if(!ci||!co||n<1)return fail('Check-out must be after check-in.');if(n>30)return fail('Maximum 30 nights.');
+  $('aSave').disabled=true;fail('');
+  try{
+    // refuse overlaps, including requests guests just made
+    const snap=await getDocs(query(collection(db,'availability'),where('date','>=',ci),where('date','<',co)));
+    const live=snap.docs.map(d=>d.data()).filter(v=>v.unit===addUnit&&!(v.holdUntil&&v.holdUntil.toMillis()<Date.now()));
+    if(live.length){$('aSave').disabled=false;return fail('Those dates overlap an existing booking or request.')}
+    const ref=doc(collection(db,'bookings')),w=writeBatch(db),t=+$('aT').value||0,s=$('aS').value;
+    w.set(ref,{unit:addUnit,guest,contact:$('aC').value.trim(),checkin:ci,checkout:co,nights:n,pax:+$('aP').value||1,note:$('aN').value.trim(),total:t,stage:s,status:s,paymentStatus:'unpaid',paymentLog:[],source:'owner',createdAt:serverTimestamp()});
+    nightKeys(ci,co).forEach(x=>w.set(doc(db,'availability',`${addUnit}_${x}`),{unit:addUnit,date:x,checkout:co,bookingId:ref.id}));
+    await w.commit();closeSheet();toast('Booking saved');
+  }catch(e){$('aSave').disabled=false;fail('Not saved: '+(e.code==='permission-denied'?'permission denied':e.message))}
+};
+
+/* ---------- settings ---------- */
+function rSet(){
+  $('view').innerHTML=`<div class="hero"><div class="big">Settings</div></div>
+  <div class="sec"><div class="stitle">Room rates</div><div class="card plain">
+   <div class="lbl">Weekday, Sun–Thu (₱/night)</div><input class="in" id="sWd" type="number" value="${RATES.weekday}"/>
+   <div class="lbl">Weekend, Fri &amp; Sat (₱/night)</div><input class="in" id="sWe" type="number" value="${RATES.weekend}"/>
+   <div class="lbl">Holiday (₱/night)</div><input class="in" id="sHo" type="number" value="${RATES.holiday}"/>
+   <div class="lbl">Holiday dates (YYYY-MM-DD, one per line)</div><textarea class="in" id="sHd" rows="3">${esc((RATES.holidays||[]).join('\n'))}</textarea>
+   <div class="meta" style="margin-bottom:10px">These rates are what guests see on the booking page.</div><button class="btn full" onclick="saveRates()">Save rates</button></div></div>
+  <div class="sec"><div class="stitle">GCash details (private, used in DP messages)</div><div class="card plain">
+   <div class="lbl">Account name</div><input class="in" id="sBn" value="${esc(BANK.name)}"/><div class="lbl">Number</div><input class="in" id="sBu" value="${esc(BANK.number)}"/>
+   <button class="btn full" onclick="saveBank()">Save</button></div></div>
+  <div class="sec"><div class="stitle">Cancellation policy (reference)</div><div class="card plain"><textarea class="in" id="sPol" rows="4">${esc(POLICY)}</textarea><button class="btn full" onclick="savePolicy()">Save policy</button></div></div>`;
+}
+window.saveRates=async()=>{
+  const hs=$('sHd').value.split(/\s+/).map(x=>x.trim()).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x));
+  const r={weekday:+$('sWd').value||0,weekend:+$('sWe').value||0,holiday:+$('sHo').value||0,holidays:hs};
+  try{await setDoc(doc(db,'settings','rates'),r);Object.assign(RATES,r);toast('Rates saved')}catch(e){err(e)}
+};
+window.savePolicy=async()=>{const text=$('sPol').value.trim();try{await setDoc(doc(db,'settings','policy'),{text});POLICY=text;toast('Policy saved')}catch(e){err(e)}};
+window.saveBank=async()=>{const r={name:$('sBn').value.trim(),number:$('sBu').value.trim()};try{await setDoc(doc(db,'settings','bank'),r);Object.assign(BANK,r);toast('Saved')}catch(e){err(e)}};
+
+go('home');
+</script>
+</body></html>

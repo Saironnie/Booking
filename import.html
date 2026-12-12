@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>Import bookings from Google Sheet</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:22px;color:#12232b;background:#f5f8f9}
+h1{font-size:21px;margin-bottom:6px}p,li{font-size:14px;color:#54666f;line-height:1.55}
+input,button{font:inherit;width:100%;padding:13px;border-radius:12px;border:1.5px solid #e3e9eb;margin:6px 0;background:#fff}
+button{background:#12718f;color:#fff;border:none;font-weight:700}button:disabled{opacity:.5}
+.err{color:#c1504b;font-weight:600;font-size:13px}.box{background:#fff;border:1.5px solid #e3e9eb;border-radius:12px;padding:12px;margin:10px 0;font-size:13px;line-height:1.6;overflow-x:auto}
+table{border-collapse:collapse;font-size:11px}td,th{border-bottom:1px solid #e3e9eb;padding:4px 6px;text-align:left;white-space:nowrap}
+</style></head>
+<body>
+<h1>Import from Google Sheet</h1>
+<div id="login">
+  <p>Sign in with your owner login.</p>
+  <input id="em" type="email" placeholder="Email"/><input id="pw" type="password" placeholder="Password"/>
+  <div class="err" id="lerr"></div><button onclick="doLogin()">Sign in</button>
+</div>
+<div id="main" style="display:none">
+  <ol><li>In Google Sheets: <b>File → Download → Comma Separated Values (.csv)</b> (the sheet with your bookings).</li>
+  <li>Choose that file below. You will see a preview before anything is saved.</li>
+  <li>Safe to run twice: the same booking is overwritten, not duplicated.</li></ol>
+  <input id="file" type="file" accept=".csv,text/csv"/>
+  <div id="out"></div>
+  <button id="go" style="display:none" onclick="runImport()">Import these bookings</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+if(String(firebaseConfig.apiKey).startsWith("PASTE")){document.getElementById("lerr").textContent="firebase-config.js still has the PASTE_ placeholders. Fill it in and upload it."}
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+window.doLogin=async()=>{$('lerr').textContent='';try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value)}catch(e){$('lerr').textContent='Wrong email or password.'}};
+onAuthStateChanged(auth,u=>{const ok=u&&!u.isAnonymous;$('login').style.display=ok?'none':'';$('main').style.display=ok?'':'none'});
+
+const kd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const TK=kd(new Date());
+const addDays=(key,n)=>{const d=new Date(key+'T00:00:00');d.setDate(d.getDate()+n);return kd(d)};
+const nb=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
+const nightKeys=(a,b)=>Array.from({length:Math.max(nb(a,b),0)},(_,i)=>addDays(a,i));
+const ACTIVE=['pending','dp_requested','confirmed','checked_in'];
+const STAGES=[...ACTIVE,'checked_out','cancelled','expired'];
+
+function normDate(v){
+  v=String(v||'').trim();if(!v)return '';
+  if(/^\d{4}-\d{2}-\d{2}/.test(v))return v.slice(0,10);
+  const d=new Date(v);return isNaN(d)?'':kd(d);
+}
+function parseCSV(t){
+  const rows=[];let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';if(r.some(x=>x!==''))rows.push(r);r=[]}
+    else c+=ch}
+  if(c!==''||r.length){r.push(c);if(r.some(x=>x!==''))rows.push(r)}
+  return rows;
+}
+const num=v=>parseFloat(String(v||'').replace(/[^\d.\-]/g,''))||0;
+
+let plan=[];
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rows=parseCSV(await f.text());
+  if(rows.length<2){$('out').innerHTML='<div class="err">That file looks empty.</div>';return}
+  const head=rows[0].map(h=>h.toLowerCase().replace(/[^a-z0-9]/g,''));
+  const recs=rows.slice(1).map(r=>{const o={};head.forEach((h,i)=>o[h]=(r[i]||'').trim());return o});
+  const groups={};
+  recs.forEach(o=>{
+    const unit=(o.unit||'a').toLowerCase().trim().slice(-1)==='b'?'b':'a';
+    const date=normDate(o.date),ci=normDate(o.checkin)||date;
+    if(!ci||!(o.guest||'').trim())return;
+    const key=unit+'|'+ci+'|'+o.guest.toLowerCase();
+    (groups[key]=groups[key]||{unit,ci,rows:[]}).rows.push({...o,_date:date});
+  });
+  const used={};const problems=[];plan=[];
+  Object.values(groups).forEach(g=>{
+    const o=g.rows[0];
+    const dates=g.rows.map(r=>r._date).filter(Boolean).sort();
+    let co=normDate(o.checkout);
+    if(!co||co<=g.ci)co=addDays((dates[dates.length-1]||g.ci),1);
+    const n=nb(g.ci,co);if(n<1)return problems.push(`${o.guest}: bad dates`);
+    let stage=(o.stage||'').toLowerCase().replace(/[\s-]+/g,'_');
+    if(!STAGES.includes(stage))stage='confirmed';
+    let log=[];try{const a=JSON.parse(o.paymentlog||'[]');if(Array.isArray(a))log=a.map(p=>({method:p.method||'other',reference:p.reference||'',amount:+p.amount||0,date:p.date||''}))}catch(e){}
+    const total=num(o.total)||num(o.rate)*n;
+    const rec=log.reduce((s,p)=>s+p.amount,0);
+    let dpDue=null;if(o.dpdue){const d=new Date(o.dpdue);if(!isNaN(d))dpDue=Timestamp.fromDate(d)}
+    const slug=(o.guest||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,30);
+    const nights=ACTIVE.includes(stage)?nightKeys(g.ci,co).filter(x=>x>=addDays(TK,-1)):[];
+    const clash=nights.filter(x=>used[g.unit+'_'+x]);
+    if(clash.length)problems.push(`${o.guest} ${g.ci}: overlaps another imported booking, nights skipped`);
+    nights.forEach(x=>used[g.unit+'_'+x]=1);
+    plan.push({id:`imp_${g.unit}_${g.ci}_${slug}`,nights:clash.length?[]:nights,
+      data:{unit:g.unit,guest:o.guest,contact:o.contact||'',checkin:g.ci,checkout:co,nights:n,pax:Math.max(1,parseInt(o.pax)||1),note:o.note||'',total,stage,status:stage,
+        paymentStatus:rec<=0?'unpaid':rec>=total?'paid':'partial',paymentLog:log,source:o.source||'imported',...(num(o.dpamount)?{dpAmount:num(o.dpamount)}:{}),...(dpDue?{dpDue}:{}),createdAt:serverTimestamp()},dpDue});
+  });
+  plan.sort((a,b)=>a.data.checkin<b.data.checkin?-1:1);
+  const sample=plan.slice(0,6).map(p=>`<tr><td>${esc(p.data.guest)}</td><td>${p.data.unit.toUpperCase()}</td><td>${p.data.checkin}→${p.data.checkout}</td><td>${p.data.stage}</td><td>₱${Math.round(p.data.total).toLocaleString()}</td><td>${p.data.paymentLog.length} pmt</td></tr>`).join('');
+  $('out').innerHTML=`<div class="box"><b>${plan.length}</b> bookings found from ${recs.length} rows.<br>Columns read: ${esc(head.join(', '))}<br>${problems.length?`<span class="err">${problems.map(esc).join('<br>')}</span>`:''}</div>
+   <div class="box"><table><tr><th>Guest</th><th>Unit</th><th>Dates</th><th>Stage</th><th>Total</th><th>Pay</th></tr>${sample}</table><p>Showing the first ${Math.min(6,plan.length)}. Check they look right before importing.</p></div>`;
+  $('go').style.display=plan.length?'':'none';
+};
+
+window.runImport=async()=>{
+  $('go').disabled=true;let done=0;
+  try{
+    let w=writeBatch(db),ops=0;
+    const flush=async()=>{if(ops){await w.commit();w=writeBatch(db);ops=0}};
+    for(const p of plan){
+      if(ops+p.nights.length+1>450)await flush();
+      w.set(doc(db,'bookings',p.id),p.data);ops++;
+      p.nights.forEach(x=>{const d={unit:p.data.unit,date:x,checkout:p.data.checkout,bookingId:p.id};if(p.data.stage==='dp_requested'&&p.dpDue)d.holdUntil=p.dpDue;w.set(doc(db,'availability',`${p.data.unit}_${x}`),d);ops++});
+      done++;
+    }
+    await flush();
+    $('out').innerHTML=`<div class="box">✅ Imported <b>${done}</b> bookings. Open the owner page to check them.</div>`;$('go').style.display='none';
+  }catch(e){console.error(e);$('out').innerHTML=`<div class="box err">Stopped after ${done} bookings: ${esc(e.message)}. Nothing is duplicated if you run it again.</div>`;$('go').disabled=false}
+};
+</script>
+</body></html>
