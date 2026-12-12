@@ -165,7 +165,7 @@ async function sweep(){
   try{for(const b of exp){
     const w=writeBatch(db);
     w.update(doc(db,'bookings',b.id),{stage:'expired',expiredAt:serverTimestamp()});
-    nightKeys(b.checkin,b.checkout).forEach(x=>w.delete(doc(db,'availability',`${b.unit}_${x}`)));
+    (await ownNights(b)).forEach(r=>w.delete(r));
     await w.commit();
   }}catch(e){console.error(e)}
   sweeping=false;
@@ -185,8 +185,8 @@ function rHome(){
   const live=act.filter(b=>['confirmed','checked_in'].includes(stage(b)));
   const ins=live.filter(b=>b.checkin===TK).length, outs=live.filter(b=>b.checkout===TK).length;
   const d=new Date(), dm=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(), ms=k(new Date(d.getFullYear(),d.getMonth(),1)), me=addDays(ms,dm);
-  let nights=0,rev=0;
-  live.forEach(b=>{nightKeys(b.checkin,b.checkout).forEach(x=>{if(x>=ms&&x<me)nights++});if(b.checkin>=ms&&b.checkin<me)rev+=total(b)});
+  let nights=0,rev=0,rcv=0;
+  live.forEach(b=>{nightKeys(b.checkin,b.checkout).forEach(x=>{if(x>=ms&&x<me)nights++});if(b.checkin>=ms&&b.checkin<me){rev+=total(b);rcv+=recv(b)}});
   const pendAmt=act.filter(b=>stage(b)!=='pending').reduce((s,b)=>s+bal(b),0);
   const rq=B.filter(b=>['pending','dp_requested'].includes(stage(b))).sort((a,b)=>a.checkin<b.checkin?-1:1);
   $('view').innerHTML=`<div class="hero"><div class="hero-top"><div><div class="eyebrow">Liwliwa Beach House</div><div class="big">${d.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</div></div><button class="ib" onclick="logout()" title="Sign out">⎋</button></div><div class="ucards">${uc('a')}${uc('b')}</div></div>
@@ -194,7 +194,7 @@ function rHome(){
    <button class="kpi" onclick="dayList('in')"><b>${ins}</b><span>Today's check-ins ›</span></button><button class="kpi" onclick="dayList('out')"><b>${outs}</b><span>Today's check-outs ›</span></button>
    <div class="kpi"><b style="color:var(--amber)">${M(pendAmt)}</b><span>Pending payments</span></div><div class="kpi"><b>${Math.round(nights/(dm*2)*100)}%</b><span>Occupancy</span></div>
    <div class="kpi"><b>${B.filter(b=>stage(b)==='dp_requested').length}</b><span>Awaiting down payment</span></div><div class="kpi"><b>${B.filter(b=>stage(b)==='expired'&&b.expiredAt&&b.expiredAt.toMillis&&k(new Date(b.expiredAt.toMillis()))===TK).length}</b><span>Expired today</span></div>
-   <div class="kpi full"><b>${M(rev)}</b><span>Monthly revenue (bookings starting this month)</span></div></div></div>
+   <div class="kpi full"><b>${M(rev)}</b><span>Booked value this month · received ${M(rcv)}</span></div></div></div>
   <div class="sec"><div class="stitle">Review queue</div>${rq.length?rq.map(reqCard).join(''):'<div class="empty">No requests waiting 🎉</div>'}</div>`;
 }
 function reqCard(b){
@@ -245,15 +245,32 @@ window.detail=id=>{
 
 /* ---------- stage changes (keep availability in step) ---------- */
 const nightsOf=b=>nightKeys(b.checkin,b.checkout).map(x=>doc(db,'availability',`${b.unit}_${x}`));
+// Only touch night records that really belong to THIS booking (another guest may have taken over an expired hold)
+async function ownNights(b){
+  const snap=await getDocs(query(collection(db,'availability'),where('date','>=',b.checkin),where('date','<',b.checkout)));
+  return snap.docs.filter(d=>{const v=d.data();return v.unit===b.unit&&v.bookingId===b.id}).map(d=>d.ref);
+}
+// Make sure every night of this booking is held for it. holdUntil=Timestamp keeps a timed hold, null makes it permanent.
+async function holdNights(b,w,holdUntil){
+  const snap=await getDocs(query(collection(db,'availability'),where('date','>=',b.checkin),where('date','<',b.checkout)));
+  const have={};snap.docs.filter(d=>d.data().unit===b.unit).forEach(d=>have[d.data().date]=d);
+  for(const x of nightKeys(b.checkin,b.checkout)){
+    const ref=doc(db,'availability',`${b.unit}_${x}`),d=have[x],v=d&&d.data();
+    if(v&&v.bookingId===b.id){w.update(ref,{holdUntil:holdUntil||deleteField()})}
+    else if(!v||(v.holdUntil&&v.holdUntil.toMillis()<Date.now())){w.set(ref,{unit:b.unit,date:x,checkout:b.checkout,bookingId:b.id,...(holdUntil?{holdUntil}:{})})}
+    else throw new Error(`${x} is now held by another booking. Check the calendar.`);
+  }
+}
+const needBank=()=>/x/i.test(BANK.number||'')||!(BANK.number||'').trim();
 window.setStage=async(id,s)=>{try{await writeBatch(db).update(doc(db,'bookings',id),{stage:s}).commit();closeSheet();toast('Saved')}catch(e){err(e)}};
 window.checkOut=async id=>{const b=byId(id);if(bal(b)>0&&!confirm(`Balance of ${M(bal(b))} is still unpaid. Check out anyway?`))return;setStage(id,'checked_out')};
 window.cancelB=async id=>{
   const b=byId(id);if(!confirm(`Cancel ${b.guest}'s booking and free the dates?`))return;
-  try{const w=writeBatch(db);w.update(doc(db,'bookings',id),{stage:'cancelled'});nightsOf(b).forEach(r=>w.delete(r));await w.commit();closeSheet();toast('Cancelled · dates freed')}catch(e){err(e)}
+  try{const w=writeBatch(db);w.update(doc(db,'bookings',id),{stage:'cancelled'});(await ownNights(b)).forEach(r=>w.delete(r));await w.commit();closeSheet();toast('Cancelled · dates freed')}catch(e){err(e)}
 };
 window.delB=async id=>{
   const b=byId(id);if(!confirm(`Permanently delete ${b.guest}'s record? This cannot be undone.`))return;
-  try{const w=writeBatch(db);w.delete(doc(db,'bookings',id));if(ACTIVE.includes(stage(b)))nightsOf(b).forEach(r=>w.delete(r));await w.commit();closeSheet();toast('Deleted')}catch(e){err(e)}
+  try{const w=writeBatch(db);w.delete(doc(db,'bookings',id));if(ACTIVE.includes(stage(b)))(await ownNights(b)).forEach(r=>w.delete(r));await w.commit();closeSheet();toast('Deleted')}catch(e){err(e)}
 };
 
 /* ---------- down payment request ---------- */
@@ -268,14 +285,15 @@ window.dpForm=id=>{
 window.pickH=h=>{dpHours=h;$('h12').className='btn'+(h===12?'':' o');$('h24').className='btn'+(h===24?'':' o')};
 window.sendDP=async id=>{
   const b=byId(id),amt=Math.round(+$('dpAmt').value||0);if(amt<=0)return toast('Enter the DP amount');
+  if(needBank())return toast('Save your GCash name and number in Settings first');
   const due=Timestamp.fromMillis(Date.now()+dpHours*36e5);
   try{
     const w=writeBatch(db);
     w.update(doc(db,'bookings',id),{stage:'dp_requested',dpAmount:amt,dpDue:due,total:total(b)});
-    nightsOf(b).forEach(r=>w.update(r,{holdUntil:due}));   // guest calendar frees these nights if the deadline passes
+    await holdNights(b,w,due);   // guest calendar frees these nights if the deadline passes
     await w.commit();
     const text=`Hi ${b.guest}!\nYour requested dates are available.\nTo secure your reservation, please send a 50% down payment of ${M(amt)} within ${dpHours} hours.\n\nGCash Name: ${BANK.name}\nGCash Number: ${BANK.number}\n\nKindly send your payment screenshot or reference number after payment.`;
-    showMsg('Message ready',text);
+    msgTo=b.contact||'';showMsg('Message ready',text);
   }catch(e){err(e)}
 };
 window.copyMsg=async()=>{const t=$('mtext').textContent;try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){const r=document.createRange();r.selectNodeContents($('mtext'));getSelection().removeAllRanges();getSelection().addRange(r);toast('Text selected — tap Copy')}};
@@ -284,17 +302,20 @@ window.copyMsg=async()=>{const t=$('mtext').textContent;try{await navigator.clip
 
 /* ---------- messages, receipt, reactivate ---------- */
 const PM={gcash:'GCash',cash:'Cash',bank:'Bank transfer',bank_transfer:'Bank transfer',other:'Other'};
-window.showMsg=(title,text)=>sheet(`<div class="sheet-title">${esc(title)}</div><div class="meta" style="text-align:center;margin-bottom:12px">Copy and send via Messenger or SMS</div><div class="msg" id="mtext">${esc(text)}</div><button class="btn full" onclick="copyMsg()">📋 Copy</button><button class="btn o full" onclick="closeSheet()">Done</button>`);
+let msgTo='';
+window.showMsg=(title,text)=>sheet(`<div class="sheet-title">${esc(title)}</div><div class="meta" style="text-align:center;margin-bottom:12px">Send it in one tap</div><div class="msg" id="mtext">${esc(text)}</div>${msgTo?`<button class="btn ok full" onclick="smsMsg()">📩 Open in SMS (${esc(msgTo)})</button>`:''}<button class="btn full" onclick="shareMsg()">📤 Share (Messenger, Viber…)</button><button class="btn o full" onclick="copyMsg()">📋 Copy</button><button class="btn o full" onclick="closeSheet()">Done</button>`);
+window.smsMsg=()=>{const n=msgTo.replace(/[^\d+]/g,''),sep=/iPhone|iPad/.test(navigator.userAgent)?'&':'?';location.href=`sms:${n}${sep}body=${encodeURIComponent($('mtext').textContent)}`};
+window.shareMsg=async()=>{const t=$('mtext').textContent;if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else{copyMsg()}};
 window.msgFor=id=>{
-  const b=byId(id),s=stage(b),g=b.guest||'Guest';
+  const b=byId(id),s=stage(b),g=b.guest||'Guest';msgTo=b.contact||'';
   if(s==='pending')return showMsg('Request received','Thank you for choosing Liwliwa Beach House!\nWe have received your booking request and will review your requested dates shortly.');
-  if(s==='dp_requested'){const h=Math.max(Math.ceil((dueMs(b)-Date.now())/36e5),1);return showMsg('DP reminder',`Hi ${g}!\nYour requested dates are available.\nTo secure your reservation, please send a 50% down payment of ${M(b.dpAmount)} within ${h} hour${h>1?'s':''}.\n\nGCash Name: ${BANK.name}\nGCash Number: ${BANK.number}\n\nKindly send your payment screenshot or reference number after payment.`)}
+  if(s==='dp_requested'){if(needBank())return toast('Save your GCash name and number in Settings first');const h=Math.max(Math.ceil((dueMs(b)-Date.now())/36e5),1);return showMsg('DP reminder',`Hi ${g}!\nYour requested dates are available.\nTo secure your reservation, please send a 50% down payment of ${M(b.dpAmount)} within ${h} hour${h>1?'s':''}.\n\nGCash Name: ${BANK.name}\nGCash Number: ${BANK.number}\n\nKindly send your payment screenshot or reference number after payment.`)}
   if(s==='expired')return showMsg('Request expired','Your reservation request has expired because payment was not received within the allotted period.\nThe requested dates have now been released and are available for booking again.');
   if(['confirmed','checked_in','checked_out'].includes(s))return showMsg('Reservation confirmed','🎉 Your reservation is confirmed!\nWe have received your payment.\nWe look forward to welcoming you to Liwliwa Beach House.');
   toast('No message for this stage');
 };
 window.receiptFor=id=>{
-  const b=byId(id),log=b.paymentLog||[];
+  const b=byId(id),log=b.paymentLog||[];msgTo=b.contact||'';
   const hist=log.length?log.map(p=>`- ${PM[p.method]||p.method}${p.reference?' (Ref: '+p.reference+')':''} — ${M(p.amount)} — ${p.date||''}`).join('\n'):'No payments recorded yet';
   showMsg('Receipt',`LIWLIWA BEACH HOUSE — RECEIPT\nGuest: ${b.guest}\nUnit: ${U[b.unit]}\nDates: ${b.checkin} to ${b.checkout} (${b.nights} night${b.nights>1?'s':''})\nGuests: ${b.pax||1}\n\nTotal: ${M(total(b))}\nPaid: ${M(recv(b))}\nBalance: ${M(bal(b))}\n\nPayment History:\n${hist}\n\nStatus: ${(ST[stage(b)]||ST.pending)[0]}`);
 };
@@ -355,7 +376,7 @@ window.saveDates=async id=>{
     const clash=snap.docs.map(d=>d.data()).filter(v=>v.unit===b.unit&&v.bookingId!==id&&!(v.holdUntil&&v.holdUntil.toMillis()<Date.now()));
     if(clash.length){$('eSave').disabled=false;return fail('Those dates overlap another booking or request.')}
     const w=writeBatch(db),nw=nightKeys(ci,co);
-    nightKeys(b.checkin,b.checkout).filter(x=>!nw.includes(x)).forEach(x=>w.delete(doc(db,'availability',`${b.unit}_${x}`)));
+    const mine=await ownNights(b);mine.filter(r=>!nw.some(x=>r.id===`${b.unit}_${x}`)).forEach(r=>w.delete(r));
     nw.forEach(x=>{const d={unit:b.unit,date:x,checkout:co,bookingId:id};if(stage(b)==='dp_requested'&&b.dpDue)d.holdUntil=b.dpDue;w.set(doc(db,'availability',`${b.unit}_${x}`),d)});
     w.update(doc(db,'bookings',id),{checkin:ci,checkout:co,nights:n,total:+$('eT').value||0});
     await w.commit();closeSheet();toast('Dates updated');
@@ -399,7 +420,7 @@ async function writePay(id,log){
   const upd={paymentLog:log,paymentStatus:got<=0?'unpaid':got>=t?'paid':'partial'};
   const w=writeBatch(db);
   if(stage(b)==='dp_requested'&&b.dpAmount>0&&got>=b.dpAmount){   // DP met → confirm, hold becomes permanent
-    upd.stage='confirmed';nightsOf(b).forEach(r=>w.update(r,{holdUntil:deleteField()}));
+    upd.stage='confirmed';await holdNights(b,w,null);
   }
   w.update(doc(db,'bookings',id),upd);await w.commit();
 }
