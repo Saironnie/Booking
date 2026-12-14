@@ -3,6 +3,14 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <meta name="robots" content="noindex,nofollow"/>
+<link rel="manifest" href="owner.webmanifest"/>
+<meta name="theme-color" content="#16414b"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Owner"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"/>
+<link rel="icon" type="image/png" href="icon-192.png"/>
 <title>Liwliwa Beach House — Owner</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <style>
@@ -61,14 +69,14 @@ nav button i{font-style:normal;font-size:20px;opacity:.55}nav button.on{color:va
 .empty{text-align:center;color:var(--soft);padding:30px 20px;font-size:14px}
 .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:13.5px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}.toast.show{opacity:1}
 #login{max-width:400px;margin:0 auto;padding:90px 24px}
-#login h1{font-size:26px;margin-bottom:6px}#login p{color:var(--mid);font-size:14px;margin-bottom:24px}
+#login .lg{display:block;width:152px;height:auto;margin:0 auto 14px}#login h1{font-size:26px;margin-bottom:6px}#login p{text-align:center}#login p{color:var(--mid);font-size:14px;margin-bottom:24px}
 .cell{border:1.5px solid var(--border);border-radius:10px;background:#fff;min-height:52px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;font-size:12.5px}.cell small{font-size:8.5px;color:var(--mid);max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 12px}.mnav{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 8px;font-family:Manrope;font-weight:800}.mnav button{width:36px;height:36px;border-radius:11px;border:1.5px solid var(--border);background:#fff;font-size:19px;color:var(--ocean)}.rrow{display:flex;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border);font-size:14px}
 .err{color:var(--red);font-size:13px;font-weight:600;margin-bottom:10px;min-height:18px}
 </style></head>
 <body>
 
 <div id="login">
-  <h1>Liwliwa Beach House</h1><p>Owner sign-in</p>
+  <img class="lg" src="logo-full.png" alt="Sikat" width="152" height="120"/><p>Owner sign-in</p>
   <div class="lbl">Email</div><input class="in" id="em" type="email" autocomplete="username"/>
   <div class="lbl">Password</div><input class="in" id="pw" type="password" autocomplete="current-password"/>
   <div class="err" id="lerr"></div>
@@ -189,7 +197,7 @@ function rHome(){
   live.forEach(b=>{nightKeys(b.checkin,b.checkout).forEach(x=>{if(x>=ms&&x<me)nights++});if(b.checkin>=ms&&b.checkin<me){rev+=total(b);rcv+=recv(b)}});
   const pendAmt=act.filter(b=>stage(b)!=='pending').reduce((s,b)=>s+bal(b),0);
   const rq=B.filter(b=>['pending','dp_requested'].includes(stage(b))).sort((a,b)=>a.checkin<b.checkin?-1:1);
-  $('view').innerHTML=`<div class="hero"><div class="hero-top"><div><div class="eyebrow">Liwliwa Beach House</div><div class="big">${d.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</div></div><button class="ib" onclick="logout()" title="Sign out">⎋</button></div><div class="ucards">${uc('a')}${uc('b')}</div></div>
+  $('view').innerHTML=`<div class="hero"><div class="hero-top"><div><div class="eyebrow"><img src="logo-mark-white.png" alt="Sikat" style="display:block;height:30px;width:auto;margin-bottom:8px"/></div><div class="big">${d.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</div></div><button class="ib" onclick="logout()" title="Sign out">⎋</button></div><div class="ucards">${uc('a')}${uc('b')}</div></div>
   <div class="sec"><div class="kpis">
    <button class="kpi" onclick="dayList('in')"><b>${ins}</b><span>Today's check-ins ›</span></button><button class="kpi" onclick="dayList('out')"><b>${outs}</b><span>Today's check-outs ›</span></button>
    <div class="kpi"><b style="color:var(--amber)">${M(pendAmt)}</b><span>Pending payments</span></div><div class="kpi"><b>${Math.round(nights/(dm*2)*100)}%</b><span>Occupancy</span></div>
@@ -494,4 +502,5 @@ window.saveBank=async()=>{const r={name:$('sBn').value.trim(),number:$('sBu').va
 
 go('home');
 </script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body></html>
