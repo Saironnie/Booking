@@ -68,6 +68,7 @@ nav button i{font-style:normal;font-size:20px;opacity:.55}nav button.on{color:va
 .pay b{color:var(--green)}.link{background:none;border:none;color:var(--red);font-size:11px;font-weight:700}
 .empty{text-align:center;color:var(--soft);padding:30px 20px;font-size:14px}
 .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:13.5px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}.toast.show{opacity:1}
+#boot{display:flex;align-items:center;justify-content:center;min-height:100vh}#boot img{width:152px;height:auto}
 #login{max-width:400px;margin:0 auto;padding:90px 24px}
 #login .lg{display:block;width:152px;height:auto;margin:0 auto 14px}#login h1{font-size:26px;margin-bottom:6px}#login p{text-align:center}#login p{color:var(--mid);font-size:14px;margin-bottom:24px}
 .cell{border:1.5px solid var(--border);border-radius:10px;background:#fff;min-height:52px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;font-size:12.5px}.cell small{font-size:8.5px;color:var(--mid);max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 12px}.mnav{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 8px;font-family:Manrope;font-weight:800}.mnav button{width:36px;height:36px;border-radius:11px;border:1.5px solid var(--border);background:#fff;font-size:19px;color:var(--ocean)}.rrow{display:flex;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border);font-size:14px}
@@ -75,7 +76,9 @@ nav button i{font-style:normal;font-size:20px;opacity:.55}nav button.on{color:va
 </style></head>
 <body>
 
-<div id="login">
+<div id="boot"><img src="logo-full.png" alt="Sikat" width="152" height="120"/></div>
+
+<div id="login" class="hidden">
   <img class="lg" src="logo-full.png" alt="Sikat" width="152" height="120"/><p>Owner sign-in</p>
   <div class="lbl">Email</div><input class="in" id="em" type="email" autocomplete="username"/>
   <div class="lbl">Password</div><input class="in" id="pw" type="password" autocomplete="current-password"/>
@@ -153,6 +156,7 @@ window.doLogin=async()=>{
 };
 window.logout=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{
+  $('boot').classList.add('hidden');
   unsubs.forEach(f=>f());unsubs=[];
   if(!u||u.isAnonymous){$('app').classList.add('hidden');$('login').classList.remove('hidden');return}
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
@@ -502,5 +506,6 @@ window.saveBank=async()=>{const r={name:$('sBn').value.trim(),number:$('sBu').va
 
 go('home');
 </script>
+<script>setTimeout(function(){var b=document.getElementById('boot');if(b&&!b.classList.contains('hidden')){b.classList.add('hidden');var a=document.getElementById('app');if(a&&a.classList.contains('hidden'))document.getElementById('login').classList.remove('hidden');}},8000);</script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body></html>
