@@ -13,7 +13,8 @@
 <meta property="og:description" content="Check availability and request a booking. Opening March 2027 in Liwliwa, Zambales."/>
 <meta property="og:image" content="https://YOURDOMAIN.com/beach-bg.jpg"/>
 <meta property="og:url" content="https://YOURDOMAIN.com/book.html"/>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%8A%3C/text%3E%3C/svg%3E"/>
+<link rel="icon" type="image/png" href="icon-192.png"/>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
 <style>
@@ -28,8 +29,8 @@ a{color:inherit}
 /* top bar (same as the website) */
 .nav{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--m);font-weight:600;font-size:11px;letter-spacing:2.4px;text-transform:uppercase}
-.logo i{display:grid;place-items:center;width:24px;height:24px;border:1.5px solid var(--ink);font-style:normal;font-size:12px;letter-spacing:0}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:var(--m);font-weight:500;font-size:17px;letter-spacing:5px;text-transform:uppercase;color:#05464f}
+.logo img{display:block;height:34px;width:auto}
 .links{display:flex;gap:26px;font-family:var(--m);font-weight:600;font-size:12.5px;align-items:center}
 .links a{text-decoration:none}.links a:hover{color:var(--teal-d)}
 .links .cur{color:var(--teal-d)}
@@ -121,8 +122,8 @@ a{color:inherit}
 </head>
 <body>
 <nav class="nav"><div class="wrap">
-  <a class="logo" href="index.html"><i>L</i>Liwliwa Beach House</a>
-  <div class="links"><a class="dk" href="index.html">Home</a><a class="dk" href="index.html#units">Units</a><a class="dk" href="index.html#amenities">Amenities</a><a class="dk" href="index.html#faq">FAQ</a><a class="dk" href="index.html#contact">Contact</a><a class="dk cur" href="book.html">Book now</a><a class="mb" href="index.html">‹ Back to website</a></div>
+  <a class="logo" href="index.html"><img src="logo-mark.png" alt="" width="45" height="34"/><span>Sikat</span></a>
+  <div class="links"><a class="dk" href="index.html">Home</a><a class="dk" href="index.html#units">Units</a><a class="dk" href="index.html#amenities">Amenities</a><a class="dk" href="index.html#rules">Rules</a><a class="dk" href="index.html#faq">FAQ</a><a class="dk" href="index.html#contact">Contact</a><a class="dk cur" href="book.html">Book now</a><a class="mb" href="index.html">‹ Back to website</a></div>
 </div></nav>
 
 <header class="banner"><div class="wrap">
@@ -201,7 +202,7 @@ a{color:inherit}
     <!-- Honeypot: invisible to people, bots fill it in -->
     <input type="text" id="g-hp" name="website" autocomplete="off" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true"/>
 
-    <div class="price-note" style="margin:0 0 10px;">We use your name and contact number only to handle your booking and will not share them.</div>
+    <div class="price-note" style="margin:0 0 10px;">We use your name and contact number only to handle your booking and will not share them. By sending a request you agree to our <a href="index.html#rules" target="_blank" style="color:var(--teal-d);font-weight:600;">house rules</a>.</div>
     <div class="form-error" id="form-error"></div>
     <button class="submit-btn" id="submit-btn" onclick="submitBooking()">Submit Booking Request</button>
     <button class="cancel-btn" onclick="closeModal('form')">Cancel</button>
@@ -518,13 +519,15 @@ async function submitBooking(){
 }
 
 /* ---------- Dates sent from the website's "Check Availability" box ---------- */
-let pending=null;
+let pending=null, startUnit=null;
 try{
   const q=new URLSearchParams(location.search), i=q.get('in')||'', o=q.get('out')||'', u=q.get('unit');
+  if(u==='a'||u==='b') startUnit=u;
   const ok=/^\d{4}-\d{2}-\d{2}$/;
   if(ok.test(i)&&ok.test(o)&&nightsBetween(i,o)>=1&&i>=MIN_KEY) pending={i,o,u:u==='b'?'b':'a'};
 }catch(e){}
 function applyPending(){
+  if(startUnit){ switchUnit(startUnit); startUnit=null; }
   if(!pending) return;
   const p=pending; pending=null;
   switchUnit(p.u);
@@ -540,6 +543,7 @@ function applyPending(){
 
 /* ---------- Wire up ---------- */
 Object.assign(window,{switchUnit,prevMonth,nextMonth,openForm,closeModal,onGuestDateChange,submitBooking,retryLoad});
+if(startUnit){ switchUnit(startUnit); startUnit=null; }   // ?unit=b opens Unit B straight away
 render();
 startAvailability();
 loadRates();
