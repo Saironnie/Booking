@@ -3,20 +3,22 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>LIWLIWA BEACH HOUSE — Liwliwa, Zambales</title>
+<title>Liwliwa Beach House — Liwliwa, Zambales</title>
 <meta name="description" content="Beachfront stay in Liwliwa, San Felipe, Zambales. Opening March 2027. Check availability and book online."/>
 <meta property="og:type" content="website"/>
-<meta property="og:title" content="LIWLIWA BEACH HOUSE — Opening March 2027"/>
+<meta property="og:title" content="Liwliwa Beach House — Opening March 2027"/>
 <meta property="og:description" content="Beachfront stay in Liwliwa, Zambales. Check availability and book online."/>
 <meta property="og:image" content="https://YOURDOMAIN.com/beach-bg.jpg"/>
 <meta property="og:url" content="https://YOURDOMAIN.com/"/>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%8A%3C/text%3E%3C/svg%3E"/>
+<link rel="icon" type="image/png" href="icon-192.png"/>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
 <style>
 :root{--teal:#1fa9b8;--teal-d:#168896;--ink:#2a2f36;--mid:#6b7580;--line:#e8ebee;--wash:#f3f7f8;--m:'Montserrat',system-ui,sans-serif;--b:'Inter',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
+[id]{scroll-margin-top:72px}
 body{font-family:var(--b);color:var(--ink);background:#fff;line-height:1.65;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--teal);outline-offset:3px}
@@ -24,8 +26,8 @@ a{color:inherit}
 /* nav */
 .nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--m);font-weight:600;font-size:11px;letter-spacing:2.4px;text-transform:uppercase}
-.logo i{display:grid;place-items:center;width:24px;height:24px;border:1.5px solid var(--ink);font-style:normal;font-size:12px;letter-spacing:0}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:var(--m);font-weight:500;font-size:17px;letter-spacing:5px;text-transform:uppercase;color:#05464f}
+.logo img{display:block;height:34px;width:auto}
 .links{display:flex;gap:26px;font-family:var(--m);font-weight:600;font-size:12.5px}
 .links a{text-decoration:none}.links a:hover{color:var(--teal-d)}
 @media(max-width:760px){.links a:not(.bk){display:none}.links .bk{color:var(--teal-d)}}
@@ -104,13 +106,23 @@ background:url(hero.jpg) center/cover no-repeat,url(beach-bg.jpg) 50% 58%/cover 
 .faq details[open] summary::after{content:"–"}
 .faq p{margin-top:10px;font-size:14px;color:var(--mid)}
 .fl{margin-top:10px}.fl a{margin:0 8px;font-weight:600}
+.rules{display:grid;gap:18px}
+@media(min-width:760px){.rules{grid-template-columns:1fr 1fr;gap:26px}}
+.rbox{padding:22px;border:1px solid var(--line);border-top:4px solid var(--teal)}
+.rbox.dont{border-top-color:#c1504b}
+.rbox h3{font-family:var(--m);font-size:18px;margin-bottom:12px}
+.rbox ul{list-style:none;padding:0;display:grid;gap:10px}
+.rbox li{position:relative;padding-left:26px;font-size:14px;color:var(--mid)}
+.rbox li::before{position:absolute;left:0;top:0;font-weight:700}
+.rbox.do li::before{content:"✓";color:var(--teal-d)}
+.rbox.dont li::before{content:"✕";color:#c1504b}
 footer{padding:26px 22px 38px;text-align:center;font-size:13px;color:var(--mid)}
 </style>
 </head>
 <body>
 <nav class="nav"><div class="wrap">
-  <a class="logo" href="#top"><i>L</i>LIWLIWA BEACH HOUSE</a>
-  <div class="links"><a href="#top">Home</a><a href="#about">About</a><a href="#units">Units</a><a href="#amenities">Amenities</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a class="bk" href="book.html">Book now</a></div>
+  <a class="logo" href="#top"><img src="logo-mark.png" alt="" width="45" height="34"/><span>Sikat</span></a>
+  <div class="links"><a href="#top">Home</a><a href="#about">About</a><a href="#units">Units</a><a href="#amenities">Amenities</a><a href="#rules">Rules</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a class="bk" href="book.html">Book now</a></div>
 </div></nav>
 
 <header class="hero" id="top"><div class="wrap">
@@ -130,7 +142,7 @@ footer{padding:26px 22px 38px;text-align:center;font-size:13px;color:var(--mid)}
 <main class="wrap">
   <section class="intro">
     <div><h2>Book your beachfront stay online, quickly and safely</h2><small>Liwliwa, San Felipe, Zambales</small></div>
-    <p>LIWLIWA BEACH HOUSE opens in March 2027, steps from the shore. Choose your dates, see which nights are free, and send your request in a minute.</p>
+    <p>Liwliwa Beach House opens in March 2027, steps from the shore. Choose your dates, see which nights are free, and send your request in a minute.</p>
     <p>No payment is taken online. We confirm your dates by message, then reserve them once your 50% down payment is received via GCash.</p>
   </section>
 
@@ -147,7 +159,7 @@ footer{padding:26px 22px 38px;text-align:center;font-size:13px;color:var(--mid)}
     <div class="about">
       <h2 class="l">A beach house for slow days and big sunsets.</h2>
       <div>
-        <p>LIWLIWA BEACH HOUSE is a new beachfront stay in Liwliwa, San Felipe, Zambales, opening in March 2027. It is made for families, barkadas and couples who want a simple, comfortable base next to the water.</p>
+        <p>Liwliwa Beach House is a new beachfront stay in Liwliwa, San Felipe, Zambales, opening in March 2027. It is made for families, barkadas and couples who want a simple, comfortable base next to the water.</p>
         <p>Wake up to the sound of the waves, spend the day on the sand or in the surf, and end it watching the sun go down. Book the unit for your group and make it your own.</p>
       </div>
     </div>
@@ -189,6 +201,43 @@ footer{padding:26px 22px 38px;text-align:center;font-size:13px;color:var(--mid)}
     <p class="note">Rates depend on the night: weekdays, weekends and holidays are priced differently. The estimate on the booking page is a guide, and we confirm the final price by message. <a href="book.html">See rates for your dates</a></p>
   </section>
 
+  <section class="sec" id="rules">
+    <div class="head"><h2>House Rules</h2><p>Please read these before you book, so everyone has a great stay.</p></div>
+    <!-- DRAFT: review every line, change the quiet hours, and add or remove rules to match your resort -->
+    <div class="rules">
+      <div class="rbox do">
+        <h3>Do's</h3>
+        <ul>
+          <li>Treat the property like your own home and respect your neighbors.</li>
+          <li>Keep to the number of guests in your booking.</li>
+          <li>Keep noise down during quiet hours (10:00 PM to 6:00 AM).</li>
+          <li>Rinse off sand before going inside the units.</li>
+          <li>Throw trash in the proper bins and keep the beach clean.</li>
+          <li>Turn off lights, air-conditioning and appliances when you leave.</li>
+          <li>Watch your children at all times, especially near the water.</li>
+          <li>Check sea conditions and follow local advisories before swimming or surfing.</li>
+          <li>Park only in the parking area.</li>
+          <li>Tell us right away about any damage or problem.</li>
+        </ul>
+      </div>
+      <div class="rbox dont">
+        <h3>Don'ts</h3>
+        <ul>
+          <li>Don't bring extra guests, or hold parties or events, without our approval.</li>
+          <li>Don't smoke or vape inside the units.</li>
+          <li>Don't bring illegal drugs or weapons.</li>
+          <li>Don't leave the grill or any fire unattended.</li>
+          <li>Don't swim alone or after drinking alcohol.</li>
+          <li>Don't leave trash or food waste on the beach.</li>
+          <li>Don't damage or take furniture, linens or equipment. Guests may be charged for damage.</li>
+          <li>Don't play loud music or make noise during quiet hours.</li>
+          <li>Don't bring pets without asking us first.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">By sending a booking request, you agree to follow these house rules. Questions? <a href="https://www.facebook.com/share/1KgopdUP2v/">Message us on Facebook</a>.</p>
+  </section>
+
   <section class="sec" id="faq">
     <div class="head"><h2>Questions</h2><p>Quick answers before you book.</p></div>
     <div class="faq">
@@ -208,7 +257,7 @@ footer{padding:26px 22px 38px;text-align:center;font-size:13px;color:var(--mid)}
   <a class="go" href="book.html">Check Availability</a>
   <p style="margin:14px 0 0"><a href="https://www.facebook.com/share/1KgopdUP2v/">Message us</a> · <a href="https://www.facebook.com/share/1KgopdUP2v/">Facebook page</a></p>
 </section>
-<footer>© LIWLIWA BEACH HOUSE · Liwliwa, San Felipe, Zambales<div class="fl"><a href="book.html">Book now</a><a href="#faq">FAQ</a><a href="https://www.facebook.com/share/1KgopdUP2v/">Facebook</a></div></footer>
+<footer>© Liwliwa Beach House · Liwliwa, San Felipe, Zambales<div class="fl"><a href="book.html">Book now</a><a href="#rules">House Rules</a><a href="#faq">FAQ</a><a href="https://www.facebook.com/share/1KgopdUP2v/">Facebook</a></div></footer>
 
 <script>
 (function(){
