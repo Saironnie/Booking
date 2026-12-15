@@ -44,6 +44,7 @@ a{color:inherit}
 .layout{display:grid;gap:26px;padding:26px 22px 120px}
 @media(min-width:900px){.layout{grid-template-columns:1fr 340px;gap:40px;padding:42px 22px 80px;align-items:start}.side{position:sticky;top:86px}}
 /* unit picker */
+.date-hint{margin-top:5px;font-size:12px;font-weight:600;color:var(--teal-d)}
 .unit-tabs{display:flex;gap:10px;margin-bottom:16px}
 .unit-tab{flex:1;padding:13px 0;border:1.5px solid var(--line);border-radius:2px;background:#fff;color:var(--mid);font-family:var(--m);font-size:14px;font-weight:700}
 .unit-tab:hover{border-color:var(--teal)}
@@ -182,8 +183,8 @@ a{color:inherit}
     <div class="form-group"><div class="form-label">Your Name *</div><input class="form-input" id="g-guest" type="text" maxlength="80" placeholder="e.g. Juan dela Cruz"/></div>
     <div class="form-group"><div class="form-label">Contact Number *</div><input class="form-input" id="g-contact" type="tel" maxlength="40" placeholder="09xxxxxxxxx"/></div>
     <div class="form-row">
-      <div class="form-group"><div class="form-label">Check-in *</div><input class="form-input" id="g-checkin" type="date" onchange="onGuestDateChange('in')"/></div>
-      <div class="form-group"><div class="form-label">Check-out *</div><input class="form-input" id="g-checkout" type="date" onchange="onGuestDateChange('out')"/></div>
+      <div class="form-group"><div class="form-label">Check-in *</div><input class="form-input" id="g-checkin" type="date" onchange="onGuestDateChange('in')"/><div class="date-hint" id="h-in"></div></div>
+      <div class="form-group"><div class="form-label">Check-out *</div><input class="form-input" id="g-checkout" type="date" onchange="onGuestDateChange('out')"/><div class="date-hint" id="h-out"></div></div>
     </div>
     <div class="form-row">
       <div class="form-group"><div class="form-label">Nights</div><input class="form-input" id="g-nights" type="number" value="1" min="1" readonly style="background:#f2f5f6;"/></div>
@@ -540,6 +541,16 @@ function applyPending(){
   document.getElementById('g-checkout').value=p.o;
   onGuestDateChange('out');
 }
+
+/* ---------- show dates with the month as a word ---------- */
+function updHints(){
+  [['g-checkin','h-in'],['g-checkout','h-out']].forEach(([i,h])=>{
+    const el=document.getElementById(i),out=document.getElementById(h),v=el.value;
+    if(out._v===v)return;out._v=v;
+    out.textContent=v?new Date(v+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',month:'long',day:'numeric',year:'numeric'}):'';
+  });
+}
+setInterval(updHints,300);
 
 /* ---------- Wire up ---------- */
 Object.assign(window,{switchUnit,prevMonth,nextMonth,openForm,closeModal,onGuestDateChange,submitBooking,retryLoad});

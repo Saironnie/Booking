@@ -127,6 +127,8 @@ let B=[], tab='home', fUnit='all', fText='', fStat='all', RATES={weekday:2500,we
 
 const k=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const TK=k(new Date());
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?`${MON[+m[2]-1]} ${+m[3]}, ${m[1]}`:(s||'')};   // 2027-03-13 -> Mar 13, 2027
 const addDays=(key,n)=>{const d=new Date(key+'T00:00:00');d.setDate(d.getDate()+n);return k(d)};
 const nb=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
 const nightKeys=(ci,co)=>Array.from({length:Math.max(nb(ci,co),0)},(_,i)=>addDays(ci,i));
@@ -141,7 +143,17 @@ const byId=id=>B.find(b=>b.id===id);
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)};
 const err=e=>{console.error(e);toast('⚠️ Not saved: '+(e.code==='permission-denied'?'permission denied':e.message||e))};
 window.closeSheet=()=>$('ov').classList.add('hidden');
-const sheet=h=>{$('sheet').innerHTML='<div style="width:38px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px"></div>'+h;$('ov').classList.remove('hidden')};
+const sheet=h=>{$('sheet').innerHTML='<div style="width:38px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px"></div>'+h;$('ov').classList.remove('hidden');dateHints()};
+
+/* ---------- readable dates under date boxes ---------- */
+function dateHints(){
+  document.querySelectorAll('#sheet input[type=date]').forEach(i=>{
+    const h=document.createElement('div');h.className='meta';h.style.cssText='margin:5px 0 8px;font-weight:700;color:var(--deep)';
+    i._u=()=>{const v=i.value;if(i._last===v)return;i._last=v;h.textContent=v?new Date(v+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',month:'long',day:'numeric',year:'numeric'}):''};
+    i.after(h);i._u();
+  });
+}
+setInterval(()=>document.querySelectorAll('#sheet input[type=date]').forEach(i=>i._u&&i._u()),300);
 
 /* ---------- rates ---------- */
 const rateFor=key=>{if((RATES.holidays||[]).includes(key))return RATES.holiday;const d=new Date(key+'T00:00:00').getDay();return d===5||d===6?RATES.weekend:RATES.weekday};
@@ -187,13 +199,13 @@ async function sweep(){
 window.go=t=>{tab=t;['home','list','pay','rep','set'].forEach(x=>$('n-'+x).classList.toggle('on',x===t));$('fab').classList.toggle('hidden',t==='set'||t==='pay'||t==='rep');render();scrollTo(0,0)};
 function render(){({home:rHome,list:rList,pay:rPay,rep:rRep,set:rSet})[tab]()}
 const badge=s=>{const c=ST[s]||ST.pending;return `<span class="badge" style="color:${c[1]};background:${c[2]}">${c[0]}</span>`};
-const line=b=>`${U[b.unit]||b.unit} · ${b.checkin} → ${b.checkout} · ${b.nights||nb(b.checkin,b.checkout)}n · ${b.pax||1} pax${b.contact?' · '+esc(b.contact):''}`;
+const line=b=>`${U[b.unit]||b.unit} · ${fd(b.checkin)} → ${fd(b.checkout)} · ${b.nights||nb(b.checkin,b.checkout)}n · ${b.pax||1} pax${b.contact?' · '+esc(b.contact):''}`;
 
 /* ---------- home ---------- */
 function rHome(){
   const act=B.filter(b=>ACTIVE.includes(stage(b)));
   const cur=u=>act.find(b=>b.unit===u&&['confirmed','checked_in'].includes(stage(b))&&b.checkin<=TK&&b.checkout>TK);
-  const uc=u=>{const c=cur(u);return `<div class="ucard"><small>${U[u]}</small><b>${c?'Occupied':'Available'}</b><span>${c?esc((c.guest||'').split(' ')[0])+' · out '+c.checkout:'Ready to book'}</span></div>`};
+  const uc=u=>{const c=cur(u);return `<div class="ucard"><small>${U[u]}</small><b>${c?'Occupied':'Available'}</b><span>${c?esc((c.guest||'').split(' ')[0])+' · out '+fd(c.checkout):'Ready to book'}</span></div>`};
   const live=act.filter(b=>['confirmed','checked_in'].includes(stage(b)));
   const ins=live.filter(b=>b.checkin===TK).length, outs=live.filter(b=>b.checkout===TK).length;
   const d=new Date(), dm=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(), ms=k(new Date(d.getFullYear(),d.getMonth(),1)), me=addDays(ms,dm);
@@ -220,13 +232,13 @@ function attCard(b,kind){
   const ago=n=>n<=0?'today':n===1?'yesterday':n+' days ago';
   let msg,acts;
   if(kind==='in'){
-    msg=`Check-in was ${ago(nb(b.checkin,TK))} (${b.checkin}). Did the guest arrive?`;
+    msg=`Check-in was ${ago(nb(b.checkin,TK))} (${fd(b.checkin)}). Did the guest arrive?`;
     acts=`<button class="btn o" onclick="setStage('${b.id}','checked_in')">🔑 Check in</button><button class="btn bad" onclick="cancelB('${b.id}')">❌ No-show / cancel</button>`;
   }else if(kind==='out'){
-    msg=`Check-out was due ${ago(nb(b.checkout,TK))} (${b.checkout}). Has the guest left?`;
+    msg=`Check-out was due ${ago(nb(b.checkout,TK))} (${fd(b.checkout)}). Has the guest left?`;
     acts=`<button class="btn o" onclick="checkOut('${b.id}')">🛫 Check out</button>`;
   }else{
-    msg=`This request is still unanswered and its dates have passed (${b.checkin}).`;
+    msg=`This request is still unanswered and its dates have passed (${fd(b.checkin)}).`;
     acts=`<button class="btn bad" onclick="cancelB('${b.id}')">❌ Close request</button>`;
   }
   return `<div class="card warn"><div class="row"><div><div class="g">${esc(b.guest)}</div><div class="meta">${line(b)}</div></div>${badge(stage(b))}</div>
@@ -264,7 +276,7 @@ window.fText_=v=>{fText=v.toLowerCase().trim();const rows=B.filter(matchB).sort(
 /* ---------- detail ---------- */
 window.detail=id=>{
   const b=byId(id);if(!b)return;const s=stage(b);
-  const log=(b.paymentLog||[]).map((p,i)=>`<div class="pay"><div><b style="color:var(--ink)">${esc(p.method)}</b><div class="meta">${esc(p.reference||'')} ${esc(p.date||'')}</div></div><div style="text-align:right"><b>${M(p.amount)}</b><br><button class="link" onclick="delPay('${id}',${i})">Remove</button></div></div>`).join('')||'<div class="meta">No payments yet</div>';
+  const log=(b.paymentLog||[]).map((p,i)=>`<div class="pay"><div><b style="color:var(--ink)">${esc(p.method)}</b><div class="meta">${esc(p.reference||'')} ${esc(fd(p.date))}</div></div><div style="text-align:right"><b>${M(p.amount)}</b><br><button class="link" onclick="delPay('${id}',${i})">Remove</button></div></div>`).join('')||'<div class="meta">No payments yet</div>';
   const a=[];
   if(['pending','dp_requested'].includes(s))a.push(`<button class="btn" onclick="dpForm('${id}')">📲 ${s==='pending'?'Send':'Resend'} DP request</button>`);
   if(['pending','dp_requested'].includes(s))a.push(`<button class="btn ok" onclick="confirmB('${id}')">✅ Confirm booking</button>`);
@@ -296,12 +308,12 @@ async function holdNights(b,w,holdUntil){
     const ref=doc(db,'availability',`${b.unit}_${x}`),d=have[x],v=d&&d.data();
     if(v&&v.bookingId===b.id){w.update(ref,{holdUntil:holdUntil||deleteField()})}
     else if(!v||(v.holdUntil&&v.holdUntil.toMillis()<Date.now())){w.set(ref,{unit:b.unit,date:x,checkout:b.checkout,bookingId:b.id,...(holdUntil?{holdUntil}:{})})}
-    else throw new Error(`${x} is now held by another booking. Check the calendar.`);
+    else throw new Error(`${fd(x)} is now held by another booking. Check the calendar.`);
   }
 }
 const needBank=()=>/x/i.test(BANK.number||'')||!(BANK.number||'').trim();
-window.setStage=async(id,s)=>{const b0=byId(id);if(s==='checked_in'&&b0&&b0.checkin>TK&&!confirm(`Check-in date is ${b0.checkin}, which is still ahead. Check in anyway?`))return;try{await writeBatch(db).update(doc(db,'bookings',id),{stage:s}).commit();closeSheet();toast('Saved')}catch(e){err(e)}};
-window.checkOut=async id=>{const b=byId(id);if(b.checkout>TK&&!confirm(`The check-out date is ${b.checkout}, which is still ahead. Check out early?`))return;if(bal(b)>0&&!confirm(`Balance of ${M(bal(b))} is still unpaid. Check out anyway?`))return;setStage(id,'checked_out')};
+window.setStage=async(id,s)=>{const b0=byId(id);if(s==='checked_in'&&b0&&b0.checkin>TK&&!confirm(`Check-in date is ${fd(b0.checkin)}, which is still ahead. Check in anyway?`))return;try{await writeBatch(db).update(doc(db,'bookings',id),{stage:s}).commit();closeSheet();toast('Saved')}catch(e){err(e)}};
+window.checkOut=async id=>{const b=byId(id);if(b.checkout>TK&&!confirm(`The check-out date is ${fd(b.checkout)}, which is still ahead. Check out early?`))return;if(bal(b)>0&&!confirm(`Balance of ${M(bal(b))} is still unpaid. Check out anyway?`))return;setStage(id,'checked_out')};
 window.cancelB=async id=>{
   const b=byId(id);if(!confirm(`Cancel ${b.guest}'s booking and free the dates?`))return;
   try{const w=writeBatch(db);w.update(doc(db,'bookings',id),{stage:'cancelled'});(await ownNights(b)).forEach(r=>w.delete(r));await w.commit();closeSheet();toast('Cancelled · dates freed')}catch(e){err(e)}
@@ -360,8 +372,8 @@ window.msgFor=id=>{
 };
 window.receiptFor=id=>{
   const b=byId(id),log=b.paymentLog||[];msgTo=b.contact||'';
-  const hist=log.length?log.map(p=>`- ${PM[p.method]||p.method}${p.reference?' (Ref: '+p.reference+')':''} — ${M(p.amount)} — ${p.date||''}`).join('\n'):'No payments recorded yet';
-  showMsg('Receipt',`LIWLIWA BEACH HOUSE — RECEIPT\nGuest: ${b.guest}\nUnit: ${U[b.unit]}\nDates: ${b.checkin} to ${b.checkout} (${b.nights} night${b.nights>1?'s':''})\nGuests: ${b.pax||1}\n\nTotal: ${M(total(b))}\nPaid: ${M(recv(b))}\nBalance: ${M(bal(b))}\n\nPayment History:\n${hist}\n\nStatus: ${(ST[stage(b)]||ST.pending)[0]}`);
+  const hist=log.length?log.map(p=>`- ${PM[p.method]||p.method}${p.reference?' (Ref: '+p.reference+')':''} — ${M(p.amount)} — ${fd(p.date)}`).join('\n'):'No payments recorded yet';
+  showMsg('Receipt',`LIWLIWA BEACH HOUSE — RECEIPT\nGuest: ${b.guest}\nUnit: ${U[b.unit]}\nDates: ${fd(b.checkin)} to ${fd(b.checkout)} (${b.nights} night${b.nights>1?'s':''})\nGuests: ${b.pax||1}\n\nTotal: ${M(total(b))}\nPaid: ${M(recv(b))}\nBalance: ${M(bal(b))}\n\nPayment History:\n${hist}\n\nStatus: ${(ST[stage(b)]||ST.pending)[0]}`);
 };
 window.reopen=async id=>{
   const b=byId(id);
@@ -456,7 +468,7 @@ function histData(){
   const lbl=b=>(ST[stage(b)]||ST.pending)[0].replace(/^[^A-Za-z]+/,'').trim();
   const day=v=>v&&v.toMillis?k(new Date(v.toMillis())):'';
   const sorted=[...B].sort((a,b)=>a.checkin<b.checkin?-1:1);
-  const bookings=sorted.map(b=>({'Guest':b.guest||'','Contact':b.contact||'','Unit':U[b.unit]||b.unit,'Check-in':b.checkin,'Check-out':b.checkout,'Nights':b.nights||nb(b.checkin,b.checkout),'Guests':b.pax||1,'Status':lbl(b),'Total (PHP)':total(b),'Paid (PHP)':recv(b),'Balance (PHP)':bal(b),'Payments':(b.paymentLog||[]).map(p=>`${PM[p.method]||p.method} ${p.amount} on ${p.date||''}${p.reference?' ref '+p.reference:''}`).join('; '),'Source':b.source==='owner'?'Owner':'Website','Note':b.note||'','Requested on':day(b.createdAt)}));
+  const bookings=sorted.map(b=>({'Guest':b.guest||'','Contact':b.contact||'','Unit':U[b.unit]||b.unit,'Check-in':fd(b.checkin),'Check-out':fd(b.checkout),'Nights':b.nights||nb(b.checkin,b.checkout),'Guests':b.pax||1,'Status':lbl(b),'Total (PHP)':total(b),'Paid (PHP)':recv(b),'Balance (PHP)':bal(b),'Payments':(b.paymentLog||[]).map(p=>`${PM[p.method]||p.method} ${p.amount} on ${fd(p.date)}${p.reference?' ref '+p.reference:''}`).join('; '),'Source':b.source==='owner'?'Owner':'Website','Note':b.note||'','Requested on':fd(day(b.createdAt))}));
   const G={};
   sorted.forEach(b=>{
     let digits=(b.contact||'').replace(/\D/g,'');if(digits.startsWith('63')&&digits.length===12)digits='0'+digits.slice(2);   // +63 917... and 0917... are the same number
@@ -469,7 +481,7 @@ function histData(){
     }else if(['cancelled','expired'].includes(stage(b)))g['Cancelled / expired']++;
     g['Total paid (PHP)']+=recv(b);if(b.note)g['Last note']=b.note;
   });
-  return{bookings,guests:Object.values(G).sort((a,b)=>(b['Last stay']||'')<(a['Last stay']||'')?-1:1)};
+  return{bookings,guests:Object.values(G).sort((a,b)=>(b['Last stay']||'')<(a['Last stay']||'')?-1:1).map(g=>({...g,'First stay':fd(g['First stay']),'Last stay':fd(g['Last stay'])}))};
 }
 const loadXLSX=()=>new Promise((res,rej)=>{if(window.XLSX)return res();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
 function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
@@ -525,7 +537,7 @@ function rPay(){
   const hist=B.flatMap(b=>(b.paymentLog||[]).map(p=>({...p,guest:b.guest}))).sort((a,b)=>(a.date<b.date?1:-1)).slice(0,40);
   $('view').innerHTML=`<div class="hero"><div class="big">Payments</div></div><div class="sec"><div class="stitle">Outstanding balances</div>
   ${out.map(b=>`<div class="card plain" style="border-left-color:var(--red)"><div class="row"><div><div class="g">${esc(b.guest)}</div><div class="meta">${line(b)}</div><div class="g" style="color:var(--red);font-size:15px;margin-top:4px">${M(bal(b))}</div></div><button class="btn" style="flex:0 0 auto;padding:10px 14px" onclick="payForm('${b.id}',0)">Add</button></div></div>`).join('')||'<div class="empty">All settled ✅</div>'}</div>
-  <div class="sec"><div class="stitle">Recent payments</div>${hist.map(p=>`<div class="pay"><div><b style="color:var(--ink)">${esc(p.guest)}</b><div class="meta">${esc(p.method)} ${esc(p.reference||'')} · ${esc(p.date||'')}</div></div><b>${M(p.amount)}</b></div>`).join('')||'<div class="empty">No payments yet</div>'}</div>`;
+  <div class="sec"><div class="stitle">Recent payments</div>${hist.map(p=>`<div class="pay"><div><b style="color:var(--ink)">${esc(p.guest)}</b><div class="meta">${esc(p.method)} ${esc(p.reference||'')} · ${esc(fd(p.date))}</div></div><b>${M(p.amount)}</b></div>`).join('')||'<div class="empty">No payments yet</div>'}</div>`;
 }
 
 /* ---------- add booking ---------- */
