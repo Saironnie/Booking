@@ -38,7 +38,7 @@ button{font-family:inherit;cursor:pointer}
 .kpi b{display:block;font-family:Manrope;font-size:21px}
 .kpi span{font-size:11px;font-weight:700;color:var(--soft)}.kpi.full span{color:rgba(255,255,255,.75)}
 .card{background:#fff;border:1.5px solid var(--border);border-left:4px solid var(--amber);border-radius:14px;padding:14px;margin-bottom:10px}
-.card.dp{border-left-color:var(--sand)}.card.plain{border-left-color:var(--border)}
+.card.warn{border-left-color:var(--red)}.card.dp{border-left-color:var(--sand)}.card.plain{border-left-color:var(--border)}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .g{font-size:15px;font-weight:800}.meta{font-size:12px;color:var(--mid);margin-top:3px;line-height:1.5}
 .badge{font-size:10px;font-weight:800;padding:4px 9px;border-radius:20px;white-space:nowrap;text-transform:uppercase}
@@ -201,13 +201,38 @@ function rHome(){
   live.forEach(b=>{nightKeys(b.checkin,b.checkout).forEach(x=>{if(x>=ms&&x<me)nights++});if(b.checkin>=ms&&b.checkin<me){rev+=total(b);rcv+=recv(b)}});
   const pendAmt=act.filter(b=>stage(b)!=='pending').reduce((s,b)=>s+bal(b),0);
   const rq=B.filter(b=>['pending','dp_requested'].includes(stage(b))).sort((a,b)=>a.checkin<b.checkin?-1:1);
+  // bookings that were never moved to the next status (the app never does this by itself)
+  const att=[
+    ...B.filter(b=>stage(b)==='confirmed'&&b.checkin<TK).map(b=>({b,k:'in'})),
+    ...B.filter(b=>stage(b)==='checked_in'&&b.checkout<TK).map(b=>({b,k:'out'})),
+    ...B.filter(b=>stage(b)==='pending'&&b.checkin<TK).map(b=>({b,k:'old'}))
+  ].sort((x,y)=>x.b.checkin<y.b.checkin?-1:1);
+  const attHtml=att.length?`<div class="sec"><div class="stitle" style="color:var(--red)">Needs attention · ${att.length}</div>${att.map(({b,k:kind})=>attCard(b,kind)).join('')}</div>`:'';
   $('view').innerHTML=`<div class="hero"><div class="hero-top"><div><div class="eyebrow"><img src="logo-mark-white.png" alt="Sikat" style="display:block;height:30px;width:auto;margin-bottom:8px"/></div><div class="big">${d.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</div></div><button class="ib" onclick="logout()" title="Sign out">⎋</button></div><div class="ucards">${uc('a')}${uc('b')}</div></div>
-  <div class="sec"><div class="kpis">
+  ${attHtml}<div class="sec"><div class="kpis">
    <button class="kpi" onclick="dayList('in')"><b>${ins}</b><span>Today's check-ins ›</span></button><button class="kpi" onclick="dayList('out')"><b>${outs}</b><span>Today's check-outs ›</span></button>
    <div class="kpi"><b style="color:var(--amber)">${M(pendAmt)}</b><span>Pending payments</span></div><div class="kpi"><b>${Math.round(nights/(dm*2)*100)}%</b><span>Occupancy</span></div>
    <div class="kpi"><b>${B.filter(b=>stage(b)==='dp_requested').length}</b><span>Awaiting down payment</span></div><div class="kpi"><b>${B.filter(b=>stage(b)==='expired'&&b.expiredAt&&b.expiredAt.toMillis&&k(new Date(b.expiredAt.toMillis()))===TK).length}</b><span>Expired today</span></div>
    <div class="kpi full"><b>${M(rev)}</b><span>Booked value this month · received ${M(rcv)}</span></div></div></div>
   <div class="sec"><div class="stitle">Review queue</div>${rq.length?rq.map(reqCard).join(''):'<div class="empty">No requests waiting 🎉</div>'}</div>`;
+}
+function attCard(b,kind){
+  const ago=n=>n<=0?'today':n===1?'yesterday':n+' days ago';
+  let msg,acts;
+  if(kind==='in'){
+    msg=`Check-in was ${ago(nb(b.checkin,TK))} (${b.checkin}). Did the guest arrive?`;
+    acts=`<button class="btn o" onclick="setStage('${b.id}','checked_in')">🔑 Check in</button><button class="btn bad" onclick="cancelB('${b.id}')">❌ No-show / cancel</button>`;
+  }else if(kind==='out'){
+    msg=`Check-out was due ${ago(nb(b.checkout,TK))} (${b.checkout}). Has the guest left?`;
+    acts=`<button class="btn o" onclick="checkOut('${b.id}')">🛫 Check out</button>`;
+  }else{
+    msg=`This request is still unanswered and its dates have passed (${b.checkin}).`;
+    acts=`<button class="btn bad" onclick="cancelB('${b.id}')">❌ Close request</button>`;
+  }
+  return `<div class="card warn"><div class="row"><div><div class="g">${esc(b.guest)}</div><div class="meta">${line(b)}</div></div>${badge(stage(b))}</div>
+  <div class="meta" style="color:var(--red);font-weight:700;margin-top:8px">${msg}</div>
+  <div class="acts">${acts}</div>
+  <button class="link" style="color:var(--ocean);margin-top:8px" onclick="detail('${b.id}')">Details</button></div>`;
 }
 function reqCard(b){
   const dp=stage(b)==='dp_requested';
