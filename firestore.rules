@@ -1,0 +1,107 @@
+rules_version = '2';
+
+// Liwliwa Beach House: Firestore security rules
+// 1. Replace the two emails below with yours and your wife's (the same emails you add in Authentication > Users).
+// 2. Paste everything into Firestore Database > Rules > Publish.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+
+    // Owner = signed in with email+password AND on this list. Guests sign in anonymously (no email), so they never match.
+    function isOwner() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && request.auth.token.get('email', '') in [
+          'batanghiraya@gmail.com',
+          'elijahgaelabiva@gmail.com'
+        ];
+    }
+
+    // Today in UTC, no zero padding, e.g. 2026-12-9 (the guest page builds the same string)
+    function today() {
+      return string(request.time.year()) + '-' + string(request.time.month()) + '-' + string(request.time.day());
+    }
+
+    // ---------- bookings: PRIVATE (names, phones, payments) ----------
+    // Guests can only CREATE a pending request. Nobody but the owner can read, change or delete.
+    match /bookings/{bookingId} {
+      allow read, write: if isOwner();
+      allow create: if validGuestRequest(bookingId);
+    }
+
+    // Daily limit: the booking id must be  <anonymous uid>_<today>_<1, 2 or 3>
+    // so one device can create at most 3 requests per day (an id can only be created once).
+    function validGuestRequest(bookingId) {
+      let d = request.resource.data;
+      return signedIn()
+        && bookingId.matches('^' + request.auth.uid + '_' + today() + '_[1-3]$')
+        && d.keys().hasOnly(['unit','guest','contact','checkin','checkout','nights','pax','note',
+                             'estimatedTotal','status','paymentStatus','source','uid','createdAt'])
+        && d.keys().hasAll(['unit','guest','contact','checkin','checkout','nights','pax','note',
+                            'estimatedTotal','status','paymentStatus','source','uid','createdAt'])
+        && d.unit in ['a','b']
+        && d.guest is string && d.guest.size() >= 1 && d.guest.size() <= 80
+        && d.contact is string && d.contact.size() >= 5 && d.contact.size() <= 40
+        && d.note is string && d.note.size() <= 500
+        && d.checkin is string && d.checkin.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.checkout is string && d.checkout.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.checkout > d.checkin
+        // A request may span at most ~2 calendar months, so nobody can claim years of nights in one request
+        && (int(d.checkout.split('-')[0]) * 12 + int(d.checkout.split('-')[1]))
+           - (int(d.checkin.split('-')[0]) * 12 + int(d.checkin.split('-')[1])) <= 2
+        && d.nights is int && d.nights >= 1 && d.nights <= 30
+        && d.pax is int && d.pax >= 1 && d.pax <= 50
+        && d.estimatedTotal is number && d.estimatedTotal >= 0 && d.estimatedTotal <= 1000000
+        && d.status == 'pending'
+        && d.paymentStatus == 'unpaid'
+        && d.source == 'guest'
+        && d.uid == request.auth.uid
+        && d.createdAt == request.time;
+    }
+
+    // ---------- availability: PUBLIC, dates only ----------
+    // One document per unit per night, id = "<unit>_<yyyy-mm-dd>". No names, no phones.
+    // Creating a night that already exists is an UPDATE, which guests are not allowed to do,
+    // so the database itself refuses double bookings (except over an expired unpaid hold).
+    match /availability/{nightId} {
+      allow read: if true;
+      allow write: if isOwner();
+      allow create: if validNight(nightId);
+      allow update: if validNight(nightId) && holdExpired();
+    }
+
+    function validNight(nightId) {
+      let d = request.resource.data;
+      let b = getAfter(/databases/$(database)/documents/bookings/$(d.bookingId)).data;
+      return signedIn()
+        && d.keys().hasOnly(['unit','date','checkout','bookingId'])
+        && d.keys().hasAll(['unit','date','checkout','bookingId'])
+        && nightId == d.unit + '_' + d.date
+        && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.unit == b.unit
+        && d.checkout == b.checkout
+        && d.date >= b.checkin && d.date < b.checkout
+        && b.uid == request.auth.uid;
+    }
+
+    // An unpaid hold whose deadline passed can be taken over by a new request.
+    function holdExpired() {
+      return resource.data.get('holdUntil', null) != null
+        && resource.data.holdUntil < request.time;
+    }
+
+    // ---------- settings: rates + holidays are public to read, owner-only to change ----------
+    match /settings/{docId} {
+      allow read: if docId == 'rates';
+      allow read, write: if isOwner();
+    }
+
+    // ---------- everything else (payments, logs, future collections): owner only ----------
+    match /{document=**} {
+      allow read, write: if isOwner();
+    }
+  }
+}
