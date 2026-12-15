@@ -454,7 +454,7 @@ async function submitBooking(){
   const note=document.getElementById('g-note').value.trim().slice(0,500);
 
   if(!guest){ showFormError('Please enter your name.'); return; }
-  if(contact.length<5){ showFormError('Please enter a valid contact number.'); return; }
+  if(contact.replace(/\D/g,'').length<10){ showFormError('Please enter a valid contact number, for example 09171234567.'); return; }
   if(!checkin||!checkout){ showFormError('Please select check-in and check-out dates.'); return; }
   if(checkin<MIN_KEY){ showFormError(MIN_KEY===OPENING_DATE?'We open on March 1, 2027. Please choose a later check-in date.':'Check-in cannot be in the past.'); return; }
   const nights=nightsBetween(checkin,checkout);
