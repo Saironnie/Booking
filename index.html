@@ -17,7 +17,9 @@
 <style>
 :root{--teal:#1fa9b8;--teal-d:#168896;--ink:#2a2f36;--mid:#6b7580;--line:#e8ebee;--wash:#f3f7f8;--m:'Montserrat',system-ui,sans-serif;--b:'Inter',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:hidden}
+img{max-width:100%}
 [id]{scroll-margin-top:72px}
 body{font-family:var(--b);color:var(--ink);background:#fff;line-height:1.65;-webkit-font-smoothing:antialiased}
 a{color:inherit}
@@ -34,14 +36,18 @@ a{color:inherit}
 /* hero */
 .hero{position:relative;min-height:540px;display:flex;align-items:center;padding:36px 0;
 background:url(hero.jpg) center/cover no-repeat,url(beach-bg.jpg) 50% 58%/cover no-repeat #cfe6ea}
-.panel{width:min(100%,430px);padding:34px 30px;background:rgba(255,255,255,.88);backdrop-filter:blur(4px)}
+.hero .wrap{width:100%}
+.panel{width:100%;max-width:430px;padding:34px 30px;background:rgba(255,255,255,.88);backdrop-filter:blur(4px)}
 .panel small{display:block;font-size:14px;color:var(--mid)}
 .panel h1{font-family:var(--m);font-weight:700;font-size:25px;line-height:1.25;margin:4px 0 20px}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fields label{font-size:12px;font-weight:600;color:var(--ink)}
 .fields input,.fields select{display:block;width:100%;margin-top:4px;padding:11px 10px;border:2px solid #f1d34a;border-radius:2px;background:#fff;font:inherit;font-size:14px;color:var(--ink)}
+.fields>*{min-width:0}
 .fields .full{grid-column:1/-1}
-.rng{margin-top:10px;font-size:13px;font-weight:600;color:var(--teal-d)}
+.fields input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;min-height:46px}
+@media(max-width:420px){.panel{padding:26px 18px}.panel h1{font-size:22px}.fields{gap:8px}.fields input,.fields select{padding:11px 8px;font-size:13.5px}}
+.rng{overflow-wrap:anywhere;margin-top:10px;font-size:13px;font-weight:600;color:var(--teal-d)}
 .go{margin-top:12px;width:100%;padding:14px;border:0;background:var(--teal);color:#fff;font-family:var(--m);font-weight:700;font-size:14px;cursor:pointer}
 .go:hover{background:var(--teal-d)}
 .soon{margin-top:12px;font-size:13px;color:var(--mid)}
