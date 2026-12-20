@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
 <link rel="icon" type="image/png" href="icon-192.png"/>
-<title>Liwliwa Beach House — Owner</title>
+<title>SiKat Beach House — Owner</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -150,7 +150,7 @@ const $=id=>document.getElementById(id);
 const U={a:'Unit A',b:'Unit B'};
 const ST={pending:['Pending','#b3781f','#faf1e2'],dp_requested:['Awaiting down payment','#a8703f','#f4ece1'],confirmed:['Confirmed','#12718f','#e6f2f5'],checked_in:['Checked in','#0e7490','#cffafe'],checked_out:['Checked out','#54666f','#eef2f3'],cancelled:['Cancelled','#c1504b','#f8e9e8'],expired:['Expired','#8b98a1','#f1f4f5'],archived:['Archived','#8b98a1','#f1f4f5']};
 const ACTIVE=['pending','dp_requested','confirmed','checked_in'];
-let B=[], tab='home', fUnit='all', fText='', fStat='all', RATES={weekday:2500,weekend:3500,holiday:4500,holidays:['2026-12-25','2026-12-31','2027-01-01','2027-03-25','2027-03-26','2027-03-27','2027-04-09','2027-05-01','2027-06-12','2027-08-30','2027-11-01','2027-11-30','2027-12-24','2027-12-25','2027-12-30','2027-12-31']}, POLICY='Down payments are non-refundable once received. Full refund if cancelled at least 7 days before check-in; 50% refund within 3-6 days; no refund within 48 hours of check-in.', BANK={name:'Liwliwa Beach House',number:'09XXXXXXXXX'}, unsubs=[];
+let B=[], tab='home', fUnit='all', fText='', fStat='all', RATES={weekday:2500,weekend:3500,holiday:4500,holidays:['2026-12-25','2026-12-31','2027-01-01','2027-03-25','2027-03-26','2027-03-27','2027-04-09','2027-05-01','2027-06-12','2027-08-30','2027-11-01','2027-11-30','2027-12-24','2027-12-25','2027-12-30','2027-12-31']}, POLICY='Down payments are non-refundable once received. Full refund if cancelled at least 7 days before check-in; 50% refund within 3-6 days; no refund within 48 hours of check-in.', BANK={name:'SiKat Beach House',number:'09XXXXXXXXX'}, unsubs=[];
 
 const k=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const manilaToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -515,10 +515,10 @@ window.smsMsg=()=>{const n=msgTo.replace(/[^\d+]/g,''),sep=/iPhone|iPad/.test(na
 window.shareMsg=async()=>{const t=$('mtext').textContent;if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else{copyMsg()}};
 window.msgFor=id=>{
   const b=byId(id),s=stage(b),g=b.guest||'Guest';msgTo=b.contact||'';
-  if(s==='pending')return showMsg('Request received','Thank you for choosing Liwliwa Beach House!\nWe have received your booking request and will review your requested dates shortly.');
+  if(s==='pending')return showMsg('Request received','Thank you for choosing SiKat Beach House!\nWe have received your booking request and will review your requested dates shortly.');
   if(s==='dp_requested'){if(needBank())return toast('Save your GCash name and number in Settings first');const h=Math.max(Math.ceil((dueMs(b)-Date.now())/36e5),1);return showMsg('DP reminder',`Hi ${g}!\nYour requested dates are available.\nTo secure your reservation, please send a 50% down payment of ${M(b.dpAmount)} within ${h} hour${h>1?'s':''}.\n\nGCash Name: ${BANK.name}\nGCash Number: ${BANK.number}\n\nKindly send your payment screenshot or reference number after payment.`)}
   if(s==='expired')return showMsg('Request expired','Your reservation request has expired because payment was not received within the allotted period.\nThe requested dates have now been released and are available for booking again.');
-  if(['confirmed','checked_in','checked_out'].includes(s))return showMsg('Reservation confirmed','🎉 Your reservation is confirmed!\nWe have received your payment.\nWe look forward to welcoming you to Liwliwa Beach House.');
+  if(['confirmed','checked_in','checked_out'].includes(s))return showMsg('Reservation confirmed','🎉 Your reservation is confirmed!\nWe have received your payment.\nWe look forward to welcoming you to SiKat Beach House.');
   toast('No message for this stage');
 };
 window.receiptFor=id=>{

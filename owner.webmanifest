@@ -1,13 +1,13 @@
 {
- "name": "Liwliwa Beach House Owner",
- "short_name": "Owner",
- "description": "Manage bookings for Liwliwa Beach House",
+ "name": "SiKat Beach House Owner",
+ "short_name": "SiKat Owner",
+ "description": "Manage bookings for SiKat Beach House",
  "id": "owner.html",
  "start_url": "owner.html",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#fdfcf1",
+ "background_color": "#fdfaef",
  "theme_color": "#16414b",
  "icons": [
   {
@@ -21,12 +21,6 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
-  },
-  {
-   "src": "icon-maskable-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
   }
  ]
 }
