@@ -121,6 +121,7 @@ nav button{flex:none;flex-direction:row;gap:12px;font-size:14px;padding:12px 14p
     <button id="n-home" onclick="go('home')"><span data-i="home"></span>Home</button>
     <button id="n-list" onclick="go('list')"><span data-i="list"></span>Bookings</button>
     <button id="n-pay" onclick="go('pay')"><span data-i="pay"></span>Payments</button>
+    <button id="n-aff" onclick="go('aff')"><span style="font-size:19px;line-height:22px">🤝</span>Affiliates</button>
     <button id="n-rep" onclick="go('rep')"><span data-i="rep"></span>Reports</button>
     <button id="n-set" onclick="go('set')"><span data-i="set"></span>Settings</button>
   </nav>
@@ -260,12 +261,13 @@ const sumBal=a=>a.reduce((s,b)=>s+bal(b),0), sumTot=a=>a.reduce((s,b)=>s+total(b
 
 /* ===================== navigation / refresh ===================== */
 let lview='list', cmo=new Date(+TK.slice(0,4),+TK.slice(5,7)-1,1), rmo=new Date(cmo), rUnit='all', fPay='all', attAll=false;
-window.go=t=>{tab=t;['home','list','pay','rep','set'].forEach(x=>$('n-'+x).classList.toggle('on',x===t));$('fab').classList.toggle('hidden',!(t==='home'||t==='list'));window._setShown=false;render();scrollTo(0,0)};
+window.go=t=>{tab=t;['home','list','pay','aff','rep','set'].forEach(x=>$('n-'+x).classList.toggle('on',x===t));$('fab').classList.toggle('hidden',!(t==='home'||t==='list'));window._setShown=false;render();scrollTo(0,0)};
 function render(){
   $('hdate').textContent=new Date().toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric',timeZone:'Asia/Manila'})+' · Philippine time';
   if(tab==='set'&&window._setShown)return;   // do not wipe what the owner is typing in Settings
   if(tab==='list'&&lview==='list'&&document.activeElement&&document.activeElement.id==='qs'){fillList();return}
-  ({home:rHome,list:rList,pay:rPay,rep:rRep,set:rSet})[tab]();
+  if(tab==='aff'&&document.activeElement&&document.activeElement.id==='affC')return;
+  ({home:rHome,list:rList,pay:rPay,rep:rRep,aff:rAff,set:rSet})[tab]();
 }
 window.refreshAll=async()=>{
   try{
@@ -395,15 +397,25 @@ function figures(c){
 function syncAff(){   // copy the totals (no guest details) to each affiliate's private page
   AFF.forEach(a=>{const f=figures(a.code);if(f.stays!==a.stays||f.due!==a.due||f.paid!==a.paid)setDoc(doc(db,'affiliates',a.id),{code:a.code,...f}).catch(err)});
 }
-function affRows(){
-  return AFF.slice().sort((x,y)=>x.code<y.code?-1:1).map(a=>{const f=figures(a.code),c=esc(a.code);return `<div class="mrow"><span class="g">${c}<div class="meta">${f.stays} stay${f.stays===1?'':'s'} · paid ${M(f.paid)}<br><button class="link" onclick="copyAff('${a.id}',0)">Copy share link</button> <button class="link" onclick="copyAff('${a.id}',1)">Copy earnings link</button></div></span><b>${M(f.due)} due</b>${f.due?` <button class="link" onclick="payAff('${c}')">Mark paid</button>`:''}</div>`}).join('')||'<div class="meta">No affiliates yet.</div>';
+function rAff(){
+  const typed=$('affC')?$('affC').value:'';
+  const cards=AFF.slice().sort((x,y)=>x.code<y.code?-1:1).map(a=>{const f=figures(a.code),c=esc(a.code);return `<div class="card">
+    <div class="mrow"><span class="g"><b>${c}</b></span><span>${f.stays} stay${f.stays===1?'':'s'}</span></div>
+    <div class="mrow"><span class="g">To pay</span><b>${M(f.due)}</b></div>
+    <div class="mrow"><span class="g">Already paid</span><b>${M(f.paid)}</b></div>
+    <button class="btn full" style="margin:12px 0 0" onclick="copyAff('${a.id}',0)">Copy booking link (for guests)</button>
+    <button class="btn o full" style="margin:10px 0 0" onclick="copyAff('${a.id}',1)">Copy earnings link (for ${c})</button>
+    ${f.due?`<button class="btn ok full" style="margin:10px 0 0" onclick="payAff('${c}')">Mark ${M(f.due)} as paid</button>`:''}</div>`}).join('')||'<div class="card"><div class="meta">No affiliates yet. Add one below.</div></div>';
+  $('view').innerHTML=`<h1 class="pt">Affiliates</h1><div class="meta" style="margin-bottom:12px">They earn 5% after a referred stay is checked out and fully paid.</div>${cards}
+  <div class="stitle"><span>Add an affiliate</span></div><div class="card"><input class="in" id="affC" placeholder="Code, e.g. MARIA"/><button class="btn full" style="margin:0" onclick="addAff()">Add affiliate</button></div>`;
+  $('affC').value=typed;
 }
 window.addAff=async()=>{const c=$('affC').value.trim().toUpperCase();
   if(!/^[A-Z0-9]{2,20}$/.test(c))return toast('Use 2 to 20 letters or numbers');
   if(AFF.some(a=>a.code===c))return toast('That code already exists');
   const key=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
-  try{await setDoc(doc(db,'affiliates',key),{code:c,...figures(c)});toast('Affiliate added')}catch(e){err(e)}};
-window.copyAff=async(key,own)=>{const a=AFF.find(x=>x.id===key),u=new URL(own?'affiliate.html?k='+key:'./?ref='+a.code,location.href).href;
+  try{await setDoc(doc(db,'affiliates',key),{code:c,...figures(c)});toast('Affiliate added');$('affC').value='';$('affC').blur();render()}catch(e){err(e)}};
+window.copyAff=async(key,own)=>{const a=AFF.find(x=>x.id===key),u=new URL(own?'affiliate.html?k='+key:'book.html?ref='+a.code,location.href).href;
   try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(e){prompt('Copy this link',u)}};
 window.payAff=async c=>{const l=owed(c);if(!confirm(`Have you sent ${M(l.reduce((s,b)=>s+fee(b),0))} to ${c}?`))return;try{const w=writeBatch(db);l.forEach(b=>w.update(doc(db,'bookings',b.id),{refPaid:fee(b)}));await w.commit();toast('Marked as paid')}catch(e){err(e)}};
 function rRep(){
@@ -426,8 +438,6 @@ function rRep(){
   <div class="meta" style="margin-top:8px">Breakdown splits this month's booking value by how much the guest has paid.</div>
   <div class="stitle"><span>Where guests come from</span></div><div class="panel">${viaRows}</div>
   <div class="meta" style="margin-top:8px">Counts the same stays as above, grouped by how the guest booked.</div>
-  <div class="stitle"><span>Affiliate commissions (5%)</span></div><div class="panel">${affRows()}<input class="in" id="affC" placeholder="New code, e.g. MARIA"/><button class="btn full" onclick="addAff()">Add affiliate</button></div>
-  <div class="meta" style="margin-top:8px">All months. Counts stays that are checked out and fully paid, for codes on this list.</div>
   <div class="stitle"><span>Guest history</span></div><div class="card"><div class="meta" style="margin:0 0 10px">One file with every guest and booking, including cancelled ones. Opens in Excel or Google Sheets.</div><button class="btn full" style="margin:0" onclick="exportGuests()">Download all guests (Excel)</button></div></div></div>`;
 }
 
