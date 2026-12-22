@@ -21,7 +21,9 @@ try{
   if(!s||!s.exists())v.textContent='This link is not valid. Ask the owner for your earnings link.';
   else{const a=s.data();
     document.getElementById('h').textContent='Earnings for '+a.code;
-    v.innerHTML=`<dl><div><dt>Completed stays</dt><dd>${+a.stays||0}</dd></div><div><dt>Waiting to be paid to you</dt><dd>${M(a.due)}</dd></div><div><dt>Already paid to you</dt><dd>${M(a.paid)}</dd></div></dl>`;}
+    v.innerHTML=`<dl><div><dt>Completed stays</dt><dd>${+a.stays||0}</dd></div><div><dt>Waiting to be paid to you</dt><dd>${M(a.due)}</dd></div><div><dt>Already paid to you</dt><dd>${M(a.paid)}</dd></div></dl>`;
+    const E=t=>String(t).replace(/[&<>"]/g,'');
+    v.innerHTML+='<h2>Payments to you</h2>'+((a.payments||[]).map(x=>`<p><b>${M(x.amount)}</b> on ${E(x.date)}<br>GCash ref ${E(x.ref)}</p>`).join('')||'<p>No payments yet.</p>');}
 }catch(e){v.textContent='Could not load. Check your connection and reload.';}
 </script>
 </body>

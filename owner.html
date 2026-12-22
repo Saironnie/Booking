@@ -121,7 +121,7 @@ nav button{flex:none;flex-direction:row;gap:12px;font-size:14px;padding:12px 14p
     <button id="n-home" onclick="go('home')"><span data-i="home"></span>Home</button>
     <button id="n-list" onclick="go('list')"><span data-i="list"></span>Bookings</button>
     <button id="n-pay" onclick="go('pay')"><span data-i="pay"></span>Payments</button>
-    <button id="n-aff" onclick="go('aff')"><span style="font-size:19px;line-height:22px">🤝</span>Affiliates</button>
+    <button id="n-aff" onclick="go('aff')"><span data-i="aff"></span>Affiliates</button>
     <button id="n-rep" onclick="go('rep')"><span data-i="rep"></span>Reports</button>
     <button id="n-set" onclick="go('set')"><span data-i="set"></span>Settings</button>
   </nav>
@@ -204,6 +204,7 @@ onAuthStateChanged(auth,u=>{
   if(!u||u.isAnonymous){$('app').classList.add('hidden');$('login').classList.remove('hidden');return}
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
   unsubs.push(onSnapshot(collection(db,'bookings'),s=>{B=s.docs.map(d=>({id:d.id,...d.data()}));render();sweep();syncAff()},e=>toast('Cannot load bookings (check rules/emails)')));
+  unsubs.push(onSnapshot(collection(db,'affiliatePrivate'),s=>{PRIV=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));render()},e=>toast('Cannot load GCash details')));
   unsubs.push(onSnapshot(collection(db,'affiliates'),s=>{AFF=s.docs.map(d=>({id:d.id,...d.data()}));render();syncAff()},e=>toast('Cannot load affiliates (publish the new rules)')));
   getDoc(doc(db,'settings','rates')).then(s=>{if(s.exists())Object.assign(RATES,s.data())});
   getDoc(doc(db,'settings','bank')).then(s=>{if(s.exists())Object.assign(BANK,s.data())});
@@ -229,7 +230,7 @@ async function sweep(){
 
 /* ===================== REDESIGN: shared helpers ===================== */
 const pad2=n=>String(n).padStart(2,'0');
-const IC={home:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',list:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',pay:'M3 7h18v11H3zM3 11h18M16 15h2',rep:'M5 20V10M12 20V4M19 20v-7',set:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6',ref:'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',go:'M9 6l6 6-6 6',plus:'M12 5v14M5 12h14'};
+const IC={aff:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c1.8.9 3 2.9 3 5.5',home:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',list:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',pay:'M3 7h18v11H3zM3 11h18M16 15h2',rep:'M5 20V10M12 20V4M19 20v-7',set:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6',ref:'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',go:'M9 6l6 6-6 6',plus:'M12 5v14M5 12h14'};
 const ico=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 document.querySelectorAll('[data-i]').forEach(e=>{e.innerHTML=ico(e.dataset.i)});
 const eff=b=>stage(b)==='archived'?(b.archivedFrom||'checked_out'):stage(b);   // archived bookings still count in money reports
@@ -387,7 +388,12 @@ window.repGo=d=>{rmo=new Date(rmo.getFullYear(),rmo.getMonth()+d,1);rRep()};
 window.repUnit=u=>{rUnit=u;rRep()};
 const fig=(l,v,h,c)=>`<div class="fig"><div class="h"><span class="g">${l}</span><b${c?` style="color:${c}"`:''}>${v}</b></div><div class="meta">${h}</div></div>`;
 const RATE=0.05, fee=b=>Math.round(total(b)*RATE);   // affiliate commission: 5% of the room price
-let AFF=[];
+let AFF=[], PRIV={};
+window.gcashAff=async key=>{const p=PRIV[key]||{};
+  const name=prompt('Name exactly as GCash shows it',p.name||'');if(name===null)return;
+  const number=prompt('GCash mobile number (starts with 09)',p.number||'');if(number===null)return;
+  const num=number.replace(/\D/g,'');if(!name.trim()||!/^09\d{9}$/.test(num))return toast('Enter a name and an 11-digit number starting with 09');
+  try{await setDoc(doc(db,'affiliatePrivate',key),{name:name.trim(),number:num});toast('GCash details saved')}catch(e){err(e)}};
 const earns=b=>b.ref&&eff(b)==='checked_out'&&payState(b)==='paid';   // checked out AND fully paid
 const owed=c=>B.filter(b=>b.ref===c&&b.refPaid==null&&earns(b));
 function figures(c){
@@ -395,16 +401,18 @@ function figures(c){
   return {stays:l.filter(b=>b.refPaid!=null||earns(b)).length,due:owed(c).reduce((s,b)=>s+fee(b),0),paid:l.reduce((s,b)=>s+(b.refPaid||0),0)};
 }
 function syncAff(){   // copy the totals (no guest details) to each affiliate's private page
-  AFF.forEach(a=>{const f=figures(a.code);if(f.stays!==a.stays||f.due!==a.due||f.paid!==a.paid)setDoc(doc(db,'affiliates',a.id),{code:a.code,...f}).catch(err)});
+  AFF.forEach(a=>{const f=figures(a.code);if(f.stays!==a.stays||f.due!==a.due||f.paid!==a.paid)setDoc(doc(db,'affiliates',a.id),{code:a.code,...f},{merge:true}).catch(err)});
 }
 function rAff(){
   const typed=$('affC')?$('affC').value:'';
-  const cards=AFF.slice().sort((x,y)=>x.code<y.code?-1:1).map(a=>{const f=figures(a.code),c=esc(a.code);return `<div class="card">
+  const cards=AFF.slice().sort((x,y)=>x.code<y.code?-1:1).map(a=>{const f=figures(a.code),c=esc(a.code);const p=PRIV[a.id]||{};return `<div class="card" style="margin-bottom:24px;border:1px solid #b9ced4;border-top:6px solid #12718f;box-shadow:0 3px 10px rgba(18,70,90,.12)">
     <div class="mrow"><span class="g"><b>${c}</b></span><span>${f.stays} stay${f.stays===1?'':'s'}</span></div>
+    <div class="mrow"><span class="g">GCash<div class="meta">${p.name?esc(p.name)+' · '+esc(p.number):'Not added yet'}</div></span><button class="link" onclick="gcashAff('${a.id}')">Edit</button></div>
     <div class="mrow"><span class="g">To pay</span><b>${M(f.due)}</b></div>
     <div class="mrow"><span class="g">Already paid</span><b>${M(f.paid)}</b></div>
     <button class="btn full" style="margin:12px 0 0" onclick="copyAff('${a.id}',0)">Copy booking link (for guests)</button>
     <button class="btn o full" style="margin:10px 0 0" onclick="copyAff('${a.id}',1)">Copy earnings link (for ${c})</button>
+    ${(a.payments||[]).map(x=>`<div class="meta" style="margin-top:8px">Paid ${M(x.amount)} on ${fd(x.date)} · Ref ${esc(x.ref)}</div>`).join('')}
     ${f.due?`<button class="btn ok full" style="margin:10px 0 0" onclick="payAff('${c}')">Mark ${M(f.due)} as paid</button>`:''}</div>`}).join('')||'<div class="card"><div class="meta">No affiliates yet. Add one below.</div></div>';
   $('view').innerHTML=`<h1 class="pt">Affiliates</h1><div class="meta" style="margin-bottom:12px">They earn 5% after a referred stay is checked out and fully paid.</div>${cards}
   <div class="stitle"><span>Add an affiliate</span></div><div class="card"><input class="in" id="affC" placeholder="Code, e.g. MARIA"/><button class="btn full" style="margin:0" onclick="addAff()">Add affiliate</button></div>`;
@@ -417,7 +425,14 @@ window.addAff=async()=>{const c=$('affC').value.trim().toUpperCase();
   try{await setDoc(doc(db,'affiliates',key),{code:c,...figures(c)});toast('Affiliate added');$('affC').value='';$('affC').blur();render()}catch(e){err(e)}};
 window.copyAff=async(key,own)=>{const a=AFF.find(x=>x.id===key),u=new URL(own?'affiliate.html?k='+key:'book.html?ref='+a.code,location.href).href;
   try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(e){prompt('Copy this link',u)}};
-window.payAff=async c=>{const l=owed(c);if(!confirm(`Have you sent ${M(l.reduce((s,b)=>s+fee(b),0))} to ${c}?`))return;try{const w=writeBatch(db);l.forEach(b=>w.update(doc(db,'bookings',b.id),{refPaid:fee(b)}));await w.commit();toast('Marked as paid')}catch(e){err(e)}};
+window.payAff=async c=>{const l=owed(c),a=AFF.find(x=>x.code===c),sum=l.reduce((t,b)=>t+fee(b),0);if(!a||!sum)return;
+  const p=PRIV[a.id];
+  const typed=prompt(`Send ${M(sum)} in GCash${p?` to ${p.name}, ${p.number}`:''}. Then enter the GCash reference number:`);if(typed===null)return;
+  const ref=typed.replace(/\s/g,'');if(!/^\d{6,20}$/.test(ref))return toast('Enter the reference number (digits only)');
+  if((a.payments||[]).some(x=>x.ref===ref))return toast('That reference number is already recorded');
+  try{const w=writeBatch(db);l.forEach(b=>w.update(doc(db,'bookings',b.id),{refPaid:fee(b),refPayRef:ref}));
+    w.set(doc(db,'affiliates',a.id),{payments:[...(a.payments||[]),{ref,amount:sum,date:TK}]},{merge:true});
+    await w.commit();toast('Payment recorded')}catch(e){err(e)}};
 function rRep(){
   const r=mRange(rmo.getFullYear(),rmo.getMonth()),us=rUnit==='all'?['a','b']:[rUnit],mb=bookedIn(r,us);
   const occ=Math.round(nightsIn(r,us)/(r.dm*us.length)*100),sp=f=>sumTot(mb.filter(f));
