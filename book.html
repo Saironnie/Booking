@@ -120,6 +120,10 @@ a{color:inherit}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){.spinner{animation-duration:2s}}
 </style>
+<script>
+// Affiliate links (?ref=CODE): remember the latest code for 30 days
+(function(){try{var c=(new URLSearchParams(location.search).get('ref')||'').toUpperCase();if(/^[A-Z0-9]{2,20}$/.test(c))localStorage.setItem('ref',JSON.stringify({c:c,t:Date.now()}))}catch(e){}})();
+</script>
 </head>
 <body>
 <nav class="nav"><div class="wrap">
@@ -476,11 +480,13 @@ async function submitBooking(){
     const user=await withTimeout(ensureAuth(),15000);
     const bookingId=`${user.uid}_${utcDay()}_${slot}`;
     const batch=writeBatch(db);
+    let ref=null;
+    try{const r=JSON.parse(localStorage.getItem('ref'));if(r&&Date.now()-r.t<30*864e5&&/^[A-Z0-9]{2,20}$/.test(r.c))ref=r.c}catch(e){}
     // 1) the private request (only the owner can ever read it)
     batch.set(doc(db,'bookings',bookingId),{
       unit:currentUnit, guest, contact, checkin, checkout, nights, pax, note,
       estimatedTotal:total, status:'pending', paymentStatus:'unpaid', source:'guest',
-      uid:user.uid, createdAt:serverTimestamp()
+      uid:user.uid, createdAt:serverTimestamp(), ...(ref?{ref}:{})
     });
     // 2) one public "this night is taken" record per night. Same batch = all-or-nothing.
     //    The database refuses the whole batch if any night already exists, so no double bookings.
