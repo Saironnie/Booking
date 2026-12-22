@@ -2,7 +2,9 @@
 
 Website and booking system for the beach house in Liwliwa, San Felipe, Zambales (opening March 2027).
 
-Live site: https://saironnie.github.io/Booking/
+Live site: https://sikatbeachhouse.github.io/Booking/
+
+Owner app: https://sikatbeachhouse.github.io/Booking/owner.html
 
 ## What is in this repo
 
@@ -10,7 +12,9 @@ Live site: https://saironnie.github.io/Booking/
 |---|---|
 | `index.html` | The public website (homepage). |
 | `book.html` | The guest booking page: calendar, booking request form. |
-| `owner.html` | The owner app: bookings, payments, reports, settings. Needs the owner login. |
+| `owner.html` | The owner app: bookings, payments, affiliates, reports, settings. Needs the owner login. |
+| `affiliate.html` | Private earnings page for each affiliate. |
+| `firestore.rules` | Database security rules. Uploading here does **not** apply them: paste into Firebase Console → Firestore → Rules → Publish. |
 | `owner.webmanifest`, `sw.js` | Make the owner page installable as an app. |
 | `firebase-config.js` | Firebase project settings used by the booking page and the owner app. |
 | `icon-*.png`, `apple-touch-icon.png` | App icons. |
@@ -26,6 +30,24 @@ Old files from the first version (`liwliwa-*.html`, `booking-system-v5.gs`, `ext
 3. The owner sends a down payment request (50% via GCash), which becomes **Awaiting DP**.
 4. After payment is recorded, the booking is **Confirmed**.
 5. The owner taps **Check in** and **Check out**. These never change by themselves, so check the **Needs attention** list on the owner Home screen.
+
+## Affiliate program (5%)
+
+1. In the owner app, open **Affiliates** and add the person’s real name, GCash number and code.
+2. Send them the **booking link** (to share with guests) and the **earnings link** (for them only).
+3. A guest who opens the booking link and books within 30 days on the same browser is tagged with the code. The last link clicked wins.
+4. Commission is due once the stay is **checked out and fully paid**.
+5. Send the money in GCash, then tap the **Mark ₱… as paid** button and enter the reference number. The affiliate sees it on their earnings page.
+
+Rules for affiliates: no self-bookings, and no commission for cancelled or refunded stays. Check the guest’s name and number before paying, because the app does not block self-bookings or verify GCash payments.
+
+To correct a name or number, add the same code again. To delete an affiliate, tap their name, then **Delete**. Bookings are kept.
+
+Totals on the earnings page update when the owner app is opened and syncs.
+
+## If the GitHub account or repo is renamed
+
+The web address changes. Reinstall the owner app from the new address, send affiliates new links, and update this file.
 
 ## How to update the website
 
