@@ -267,7 +267,7 @@ function render(){
   $('hdate').textContent=new Date().toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric',timeZone:'Asia/Manila'})+' · Philippine time';
   if(tab==='set'&&window._setShown)return;   // do not wipe what the owner is typing in Settings
   if(tab==='list'&&lview==='list'&&document.activeElement&&document.activeElement.id==='qs'){fillList();return}
-  if(tab==='aff'&&document.activeElement&&document.activeElement.id==='affC')return;
+  if(tab==='aff'&&document.activeElement&&/^aff[RNC]$/.test(document.activeElement.id))return;
   ({home:rHome,list:rList,pay:rPay,rep:rRep,aff:rAff,set:rSet})[tab]();
 }
 window.refreshAll=async()=>{
@@ -389,11 +389,6 @@ window.repUnit=u=>{rUnit=u;rRep()};
 const fig=(l,v,h,c)=>`<div class="fig"><div class="h"><span class="g">${l}</span><b${c?` style="color:${c}"`:''}>${v}</b></div><div class="meta">${h}</div></div>`;
 const RATE=0.05, fee=b=>Math.round(total(b)*RATE);   // affiliate commission: 5% of the room price
 let AFF=[], PRIV={};
-window.gcashAff=async key=>{const p=PRIV[key]||{};
-  const name=prompt('Name exactly as GCash shows it',p.name||'');if(name===null)return;
-  const number=prompt('GCash mobile number (starts with 09)',p.number||'');if(number===null)return;
-  const num=number.replace(/\D/g,'');if(!name.trim()||!/^09\d{9}$/.test(num))return toast('Enter a name and an 11-digit number starting with 09');
-  try{await setDoc(doc(db,'affiliatePrivate',key),{name:name.trim(),number:num});toast('GCash details saved')}catch(e){err(e)}};
 const earns=b=>b.ref&&eff(b)==='checked_out'&&payState(b)==='paid';   // checked out AND fully paid
 const owed=c=>B.filter(b=>b.ref===c&&b.refPaid==null&&earns(b));
 function figures(c){
@@ -404,10 +399,10 @@ function syncAff(){   // copy the totals (no guest details) to each affiliate's 
   AFF.forEach(a=>{const f=figures(a.code);if(f.stays!==a.stays||f.due!==a.due||f.paid!==a.paid)setDoc(doc(db,'affiliates',a.id),{code:a.code,...f},{merge:true}).catch(err)});
 }
 function rAff(){
-  const typed=$('affC')?$('affC').value:'';
+  const typed=['affR','affN','affC'].map(i=>$(i)?$(i).value:'');
   const cards=AFF.slice().sort((x,y)=>x.code<y.code?-1:1).map(a=>{const f=figures(a.code),c=esc(a.code);const p=PRIV[a.id]||{};return `<div class="card" style="margin-bottom:24px;border:1px solid #b9ced4;border-top:6px solid #12718f;box-shadow:0 3px 10px rgba(18,70,90,.12)">
-    <div class="mrow"><span class="g"><b>${c}</b></span><span>${f.stays} stay${f.stays===1?'':'s'}</span></div>
-    <div class="mrow"><span class="g">GCash<div class="meta">${p.name?esc(p.name)+' · '+esc(p.number):'Not added yet'}</div></span><button class="link" onclick="gcashAff('${a.id}')">Edit</button></div>
+    <div class="mrow" style="align-items:flex-start"><details class="g"><summary style="cursor:pointer"><b>${c}</b></summary><button class="btn o" style="margin-top:10px;color:#c1504b;border-color:#c1504b" onclick="delAff('${a.id}')">Delete ${c}</button></details><span>${f.stays} stay${f.stays===1?'':'s'}</span></div>
+    <div class="mrow"><span class="g">GCash<div class="meta">${p.name?esc(p.name)+' · '+esc(p.number):'Not added yet'}</div></span></div>
     <div class="mrow"><span class="g">To pay</span><b>${M(f.due)}</b></div>
     <div class="mrow"><span class="g">Already paid</span><b>${M(f.paid)}</b></div>
     <button class="btn full" style="margin:12px 0 0" onclick="copyAff('${a.id}',0)">Copy booking link (for guests)</button>
@@ -415,14 +410,22 @@ function rAff(){
     ${(a.payments||[]).map(x=>`<div class="meta" style="margin-top:8px">Paid ${M(x.amount)} on ${fd(x.date)} · Ref ${esc(x.ref)}</div>`).join('')}
     ${f.due?`<button class="btn ok full" style="margin:10px 0 0" onclick="payAff('${c}')">Mark ${M(f.due)} as paid</button>`:''}</div>`}).join('')||'<div class="card"><div class="meta">No affiliates yet. Add one below.</div></div>';
   $('view').innerHTML=`<h1 class="pt">Affiliates</h1><div class="meta" style="margin-bottom:12px">They earn 5% after a referred stay is checked out and fully paid.</div>${cards}
-  <div class="stitle"><span>Add an affiliate</span></div><div class="card"><input class="in" id="affC" placeholder="Code, e.g. MARIA"/><button class="btn full" style="margin:0" onclick="addAff()">Add affiliate</button></div>`;
-  $('affC').value=typed;
+  <div class="stitle"><span>Add an affiliate</span></div><div class="card"><input class="in" id="affR" placeholder="Real name, as shown in GCash"/><input class="in" id="affN" type="tel" placeholder="GCash number, 09XXXXXXXXX"/><input class="in" id="affC" placeholder="Code, e.g. MARIA"/><button class="btn full" style="margin:0" onclick="addAff()">Add affiliate</button></div>`;
+  ['affR','affN','affC'].forEach((i,x)=>$(i).value=typed[x]);
 }
-window.addAff=async()=>{const c=$('affC').value.trim().toUpperCase();
-  if(!/^[A-Z0-9]{2,20}$/.test(c))return toast('Use 2 to 20 letters or numbers');
-  if(AFF.some(a=>a.code===c))return toast('That code already exists');
-  const key=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
-  try{await setDoc(doc(db,'affiliates',key),{code:c,...figures(c)});toast('Affiliate added');$('affC').value='';$('affC').blur();render()}catch(e){err(e)}};
+window.delAff=async key=>{const a=AFF.find(x=>x.id===key);if(!a)return;const due=figures(a.code).due;
+  if(!confirm(`Delete ${a.code}? Their earnings link, GCash details and payment history will be removed.${due?` You still owe them ${M(due)}.`:''}`))return;
+  try{const w=writeBatch(db);w.delete(doc(db,'affiliates',key));w.delete(doc(db,'affiliatePrivate',key));await w.commit();toast('Affiliate deleted')}catch(e){err(e)}};
+window.addAff=async()=>{const name=$('affR').value.trim(),number=$('affN').value.replace(/\D/g,''),c=$('affC').value.trim().toUpperCase();
+  if(!name)return toast('Enter the real name');
+  if(!/^09\d{9}$/.test(number))return toast('Enter an 11-digit number starting with 09');
+  if(!/^[A-Z0-9]{2,20}$/.test(c))return toast('Code: 2 to 20 letters or numbers');
+  const old=AFF.find(a=>a.code===c);   // same code again = correct the details, links stay the same
+  if(old&&PRIV[old.id]&&!confirm(`${c} already exists. Replace their name and number?`))return;
+  const key=old?old.id:Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+  try{const w=writeBatch(db);w.set(doc(db,'affiliatePrivate',key),{name,number});
+    if(!old)w.set(doc(db,'affiliates',key),{code:c,...figures(c)});
+    await w.commit();['affR','affN','affC'].forEach(i=>$(i).value='');document.activeElement.blur();render();toast(old?'Details saved':'Affiliate added')}catch(e){err(e)}};
 window.copyAff=async(key,own)=>{const a=AFF.find(x=>x.id===key),u=new URL(own?'affiliate.html?k='+key:'book.html?ref='+a.code,location.href).href;
   try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(e){prompt('Copy this link',u)}};
 window.payAff=async c=>{const l=owed(c),a=AFF.find(x=>x.code===c),sum=l.reduce((t,b)=>t+fee(b),0);if(!a||!sum)return;
